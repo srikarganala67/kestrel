@@ -1,5 +1,9 @@
 # Kestrel SSA — Intelligent Space Debris Collision Prediction & Autonomous Avoidance System
 
+[![CI](https://github.com/srikarganala67/kestrel/actions/workflows/ci.yml/badge.svg)](https://github.com/srikarganala67/kestrel/actions/workflows/ci.yml)
+
+**Live Demo:** **[kestrel-iota-gules.vercel.app](https://kestrel-iota-gules.vercel.app)** · **Backend API:** [kestrel-baiz.onrender.com](https://kestrel-baiz.onrender.com) · **Health Check:** [`/api/health`](https://kestrel-baiz.onrender.com/api/health)
+
 A full-stack mission-control prototype for **Space Situational Awareness (SSA)**, orbital conjunction screening, probabilistic collision assessment, autonomous avoidance maneuver optimization, and observation-uncertainty robustness testing. **100% free, open-source, and offline-capable** with real public orbital-element data and locally bundled planetary textures.
 
 ## System Architecture
@@ -80,7 +84,7 @@ Zero third-party dependencies (`node >= 20`, `<40 MB` RAM, per-IP rate limit `60
 
 ### 3. Lock Down CORS on Render
 1. In Render → your `kestrel-ssa-api` service → **Environment**, set:
-   - `ALLOWED_ORIGINS` = `https://<your-vercel-app>.vercel.app,http://localhost:5173`
+   - `ALLOWED_ORIGINS` = `https://kestrel-iota-gules.vercel.app,http://localhost:5173`
 2. Save (Render auto-restarts). Note: Render Free tier spins down after inactivity and wakes in ~20–40s; Kestrel's frontend automatically falls back to direct CelesTrak or its 172-object offline bundle during cold starts.
 
 ---
@@ -89,7 +93,7 @@ Zero third-party dependencies (`node >= 20`, `<40 MB` RAM, per-IP rate limit `60
 
 | Service | Variable | Example / Default | Purpose |
 | --- | --- | --- | --- |
-| Vercel (Frontend) | `VITE_API_BASE_URL` | `https://kestrel-ssa-api.onrender.com` | Points live catalog refresh to Render proxy (optional; blank uses fallback) |
+| Vercel (Frontend) | `VITE_API_BASE_URL` | `https://kestrel-baiz.onrender.com` | Points live catalog refresh to Render proxy (optional; blank uses fallback) |
 | Render (Backend) | `PORT` | `8787` *(auto-injected by Render)* | Listening HTTP port |
 | Render (Backend) | `CACHE_TTL_SEC` | `900` | In-memory cache TTL per CelesTrak group (seconds) |
 | Render (Backend) | `ALLOWED_ORIGINS` | `https://your-app.vercel.app` | Comma-separated CORS allowlist (defaults to `localhost`, `127.0.0.1`, `*.vercel.app`) |
