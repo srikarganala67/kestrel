@@ -1,5 +1,15 @@
+import fs from 'node:fs';
 import http from 'node:http';
-import { URL } from 'node:url';
+import path from 'node:path';
+import { fileURLToPath, URL } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+let FALLBACK_GROUPS = {};
+try {
+  FALLBACK_GROUPS = JSON.parse(fs.readFileSync(path.join(__dirname, 'snapshotFallback.json'), 'utf8'));
+} catch {
+  FALLBACK_GROUPS = {};
+}
 
 const PORT = Number(process.env.PORT || 8787);
 const CACHE_TTL_SEC = Math.max(60, Number(process.env.CACHE_TTL_SEC || 900)); // 15 min default
@@ -163,43 +173,53 @@ function validateTlePayload(text) {
   return { ok: validCount > 0 && invalidCount === 0, format: 'TLE', validCount, invalidCount, errors };
 }
 
+function getBundledFallback(group) {
+  const list = FALLBACK_GROUPS[group];
+  if (!Array.isArray(list) || list.length === 0) return null;
+  const tleText = list.map((r) => `${r.name}\n${r.line1}\n${r.line2}`).join('\n');
+  return { format: 'TLE', fetchedAt: Date.parse('2026-12-25T06:41:00Z'), data: tleText, cached: true, stale: true, source: 'bundled-snapshot' };
+}
+
 async function fetchGroupFromCelestrak(group) {
   const now = Date.now();
   const hit = cache.get(group);
   if (hit && now - hit.fetchedAt < CACHE_TTL_MS) {
-    return { ...hit, cached: true, stale: false };
+    return { ...hit, cached: true, stale: false, source: 'live-celestrak' };
   }
 
-  // Prefer modern CCSDS OMM / GP JSON, fallback to classic 3LE text
+  // Prefer modern CCSDS OMM / GP JSON, fallback to classic 3LE text, then bundled snapshot
+  // (cloud shared IPs are occasionally throttled/timed out by CelesTrak).
   try {
     const jsonUrl = `https://celestrak.org/NORAD/elements/gp.php?GROUP=${encodeURIComponent(group)}&FORMAT=json`;
     const r = await fetch(jsonUrl, {
-      signal: AbortSignal.timeout(10_000),
-      headers: { 'User-Agent': 'Kestrel-SSA-API/1.0' },
+      signal: AbortSignal.timeout(6_000),
+      headers: { 'User-Agent': 'Kestrel-SSA-API/1.0 (+https://github.com/srikarganala67/kestrel)' },
     });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
     if (!Array.isArray(data) || data.length === 0) throw new Error('Empty OMM JSON array');
     const entry = { format: 'OMM-JSON', fetchedAt: now, data };
     cache.set(group, entry);
-    return { ...entry, cached: false, stale: false };
+    return { ...entry, cached: false, stale: false, source: 'live-celestrak' };
   } catch (jsonErr) {
     try {
       const tleUrl = `https://celestrak.org/NORAD/elements/gp.php?GROUP=${encodeURIComponent(group)}&FORMAT=tle`;
       const r = await fetch(tleUrl, {
-        signal: AbortSignal.timeout(10_000),
-        headers: { 'User-Agent': 'Kestrel-SSA-API/1.0' },
+        signal: AbortSignal.timeout(6_000),
+        headers: { 'User-Agent': 'Kestrel-SSA-API/1.0 (+https://github.com/srikarganala67/kestrel)' },
       });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const text = await r.text();
       if (!text.includes('\n1 ')) throw new Error('Invalid TLE body');
       const entry = { format: 'TLE', fetchedAt: now, data: text };
       cache.set(group, entry);
-      return { ...entry, cached: false, stale: false };
+      return { ...entry, cached: false, stale: false, source: 'live-celestrak' };
     } catch (tleErr) {
       if (hit) {
-        return { ...hit, cached: true, stale: true };
+        return { ...hit, cached: true, stale: true, source: 'stale-cache' };
       }
+      const bundled = getBundledFallback(group);
+      if (bundled) return bundled;
       throw new Error(`CelesTrak unavailable (${jsonErr.message} / ${tleErr.message})`);
     }
   }
@@ -338,6 +358,7 @@ const server = http.createServer(async (req, res) => {
             defaultClass: meta.defaultClass,
             cached: result.cached,
             stale: result.stale,
+            source: result.source,
             fetchedAt: new Date(result.fetchedAt).toISOString(),
             count: sliced.length,
             records: sliced,
@@ -355,6 +376,7 @@ const server = http.createServer(async (req, res) => {
             defaultClass: meta.defaultClass,
             cached: result.cached,
             stale: result.stale,
+            source: result.source,
             fetchedAt: new Date(result.fetchedAt).toISOString(),
             count: sliced.count,
             tleText: sliced.text,
@@ -381,6 +403,7 @@ const server = http.createServer(async (req, res) => {
               defaultClass: meta.defaultClass,
               cached: resGroup.cached,
               stale: resGroup.stale,
+              source: resGroup.source,
               records: resGroup.data.slice(0, limit),
             };
           }
@@ -391,6 +414,7 @@ const server = http.createServer(async (req, res) => {
             defaultClass: meta.defaultClass,
             cached: resGroup.cached,
             stale: resGroup.stale,
+            source: resGroup.source,
             tleText: sliced.text,
           };
         })
