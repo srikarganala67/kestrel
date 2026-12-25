@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: kestrel-ssa-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: ""
+    startCommand: node index.mjs
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CACHE_TTL_SEC
+        value: "900"
+      # Replace with your exact Vercel production URL once deployed (comma-separated)
+      - key: ALLOWED_ORIGINS
+        sync: false

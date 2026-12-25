@@ -305,8 +305,60 @@ export function App() {
   );
 
   const handleRefreshLive = useCallback(async () => {
-    setRefreshStatus({ loading: true, message: 'Fetching modern CCSDS OMM / GP JSON feeds from CelesTrak…', ok: null });
+    const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+    setRefreshStatus({
+      loading: true,
+      message: apiBase
+        ? 'Fetching cached CelesTrak feeds via Render backend API…'
+        : 'Fetching modern CCSDS OMM / GP JSON feeds from CelesTrak…',
+      ok: null,
+    });
     try {
+      // 1. Prefer Render backend proxy when VITE_API_BASE_URL is configured (CORS-safe + TTL cached)
+      if (apiBase) {
+        try {
+          const resp = await fetch(`${apiBase}/api/snapshot`, { signal: AbortSignal.timeout(12000) });
+          if (resp.ok) {
+            const payload = (await resp.json()) as {
+              groups?: Array<{
+                group: string;
+                format: 'OMM-JSON' | 'TLE';
+                defaultClass: OrbitalObject['objectClass'];
+                cached?: boolean;
+                records?: unknown[];
+                tleText?: string;
+              }>;
+            };
+            const mergedMap = new Map<string, OrbitalObject>();
+            for (const g of payload.groups ?? []) {
+              const objs =
+                g.format === 'OMM-JSON' && Array.isArray(g.records)
+                  ? parseOmmJson(JSON.stringify(g.records), g.group, g.defaultClass).objects
+                  : typeof g.tleText === 'string'
+                    ? parseMultiTleText(g.tleText, g.group, g.defaultClass).objects
+                    : [];
+              for (const o of objs) {
+                if (!mergedMap.has(o.id)) mergedMap.set(o.id, o);
+              }
+            }
+            const mergedApi = Array.from(mergedMap.values());
+            if (mergedApi.length >= 10) {
+              setLiveBaseOverride(mergedApi);
+              setDataSourceLabel('Live CelesTrak (API)');
+              setRefreshStatus({
+                loading: false,
+                ok: true,
+                message: `Refreshed ${mergedApi.length} live objects via Render API proxy.`,
+              });
+              return;
+            }
+          }
+        } catch {
+          // Graceful fallback to direct CelesTrak fetch if backend is cold-starting/offline
+        }
+      }
+
+      // 2. Direct browser fetch fallback (OMM JSON -> TLE)
       const groups = [
         { g: 'stations', lim: 18 },
         { g: 'visual', lim: 30 },

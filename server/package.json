@@ -1,0 +1,14 @@
+{
+  "name": "kestrel-ssa-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency CORS-safe CelesTrak GP/OMM proxy, caching, and TLE validation backend for Kestrel SSA (deployed on Render).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.mjs",
+    "check": "node --check index.mjs"
+  }
+}
