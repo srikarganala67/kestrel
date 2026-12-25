@@ -6,6 +6,26 @@
 
 A full-stack mission-control prototype for **Space Situational Awareness (SSA)**, orbital conjunction screening, probabilistic collision assessment, autonomous avoidance maneuver optimization, and observation-uncertainty robustness testing. **100% free, open-source, and offline-capable** with real public orbital-element data and locally bundled planetary textures.
 
+## Screenshots
+
+![Kestrel SSA Get Started launch screen over live 3D Earth](docs/screenshots/get-started.png)
+
+| Live 3D Conjunction Console | Close-Up 3D Replay Pass (`T−44s`) |
+| :---: | :---: |
+| ![Orbit 3D console](docs/screenshots/orbit-3d.png) | ![Replay pass close-up](docs/screenshots/replay-pass.png) |
+
+| Post-Burn `Δv` Orbit & Before/After Card | Full-Width 2D Day/Night Ground Track |
+| :---: | :---: |
+| ![Post-burn 3D orbit](docs/screenshots/post-burn.png) | ![2D photographic ground track](docs/screenshots/ground-track-2d.png) |
+
+| Avoidance Maneuver Optimizer (Pareto & B-Plane) | Observation Robustness & Dilution Lab |
+| :---: | :---: |
+| ![Maneuver optimizer](docs/screenshots/maneuver-optimizer.png) | ![Robustness lab](docs/screenshots/robustness-lab.png) |
+
+| Catalog & `10/10` Live Physics Validation | Mobile Responsive (`390 × 844`) |
+| :---: | :---: |
+| ![Catalog and validation](docs/screenshots/catalog-validation.png) | <img src="docs/screenshots/mobile-get-started.png" width="260" alt="Mobile Get Started screen" /> |
+
 ## System Architecture
 
 ```mermaid
