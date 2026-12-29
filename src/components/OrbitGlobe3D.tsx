@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Compass, Crosshair, RotateCcw, Tag, Video } from 'lucide-react';
+import { ArrowCounterClockwise, Compass, Crosshair, Tag, VideoCamera } from '@phosphor-icons/react';
 import type {
   ConjunctionEvent,
   ManeuverCandidate,
@@ -276,14 +276,18 @@ export function OrbitGlobe3D({
     const side = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), sunVec).normalize();
     const camDir = sunVec
       .clone()
-      .multiplyScalar(0.62)
-      .add(side.clone().multiplyScalar(0.74))
-      .add(new THREE.Vector3(0, 0.34, 0))
+      .multiplyScalar(0.96)
+      .add(side.clone().multiplyScalar(0.56))
+      .add(new THREE.Vector3(0, 0.28, 0))
       .normalize();
     const el = containerRef.current;
     const aspect = el && el.clientHeight > 0 ? el.clientWidth / el.clientHeight : 1.6;
-    // Pull back on portrait viewports so the full Earth stays framed cleanly
-    const dist = aspect < 1 ? Math.min(6.4, 3.35 / Math.max(0.5, aspect)) : 3.15;
+    // Pull back slightly further in ambient hero mode so the full circular limb stays clear of nav and hero copy
+    const dist = aspect < 1
+      ? Math.min(6.6, 3.55 / Math.max(0.5, aspect))
+      : stateRef.current.ambientMode
+        ? 3.45
+        : 2.98;
     return { pos: camDir.multiplyScalar(dist), look: new THREE.Vector3(0, 0, 0) };
   };
 
@@ -355,8 +359,8 @@ export function OrbitGlobe3D({
     renderer.setSize(container.clientWidth || 1280, container.clientHeight || 800);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.setClearColor(0x040508, 1);
+    renderer.toneMappingExposure = 1.16;
+    renderer.setClearColor(0x000000, 1);
     container.appendChild(renderer.domElement);
 
     const onContextLost = (e: Event) => {
@@ -387,9 +391,9 @@ export function OrbitGlobe3D({
       if (stateRef.current.followMode) setFollowMode(false);
     });
 
-    const sunLight = new THREE.DirectionalLight(0xfffaf0, 2.65);
+    const sunLight = new THREE.DirectionalLight(0xfffaf0, 2.8);
     scene.add(sunLight);
-    scene.add(new THREE.HemisphereLight(0x5c89c2, 0x0a0c12, 0.62));
+    scene.add(new THREE.HemisphereLight(0x6ea0dd, 0x050608, 0.55));
 
     // Distant solar disc sprite along true solar vector
     const sunTex = createSolarGlowTexture();
@@ -404,12 +408,38 @@ export function OrbitGlobe3D({
     sunSprite.scale.set(4.6, 4.6, 1);
     scene.add(sunSprite);
 
-    // Subtle realistic Moon far in deep space (lit by real Sun direction)
-    const moonGeo = new THREE.SphereGeometry(0.14, 32, 24);
+    const loader = new THREE.TextureLoader();
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    let loaded = 0;
+    const onLoad = () => {
+      loaded++;
+      if (loaded >= 3) setTexturesReady(true);
+    };
+    const loadTex = (url: string, isColor: boolean) => {
+      const t = loader.load(url, onLoad);
+      t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = maxAniso;
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.ClampToEdgeWrapping;
+      return t;
+    };
+
+    const dayTex = loadTex('/textures/earth_day_4k.jpg', true);
+    const nightTex = loadTex('/textures/earth_night_4k.jpg', true);
+    const specTex = loadTex('/textures/earth_specular_2k.jpg', false);
+    const normalTex = loadTex('/textures/earth_normal_2k.jpg', false);
+    const cloudTex = loadTex('/textures/earth_clouds_4k.jpg', false);
+    const moonTex = loadTex('/textures/moon_1k.jpg', true);
+
+    // Textured lunar sphere with real maria & crater relief (lit by true Sun direction)
+    const moonGeo = new THREE.SphereGeometry(0.145, 40, 32);
     const moonMat = new THREE.MeshStandardMaterial({
-      color: 0xa6a9af,
-      roughness: 0.94,
-      metalness: 0.02,
+      map: moonTex,
+      bumpMap: moonTex,
+      bumpScale: 0.016,
+      color: 0xd0d0ce,
+      roughness: 0.96,
+      metalness: 0.0,
     });
     const moonMesh = new THREE.Mesh(moonGeo, moonMat);
     scene.add(moonMesh);
@@ -470,36 +500,19 @@ export function OrbitGlobe3D({
     const earthGroup = new THREE.Group();
     scene.add(earthGroup);
 
-    const loader = new THREE.TextureLoader();
-    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    let loaded = 0;
-    const onLoad = () => {
-      loaded++;
-      if (loaded >= 2) setTexturesReady(true);
-    };
-    const loadTex = (url: string, isColor: boolean) => {
-      const t = loader.load(url, onLoad);
-      t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-      t.anisotropy = maxAniso;
-      t.wrapS = THREE.RepeatWrapping;
-      t.wrapT = THREE.ClampToEdgeWrapping;
-      return t;
-    };
-
-    const dayTex = loadTex('/textures/earth_day_2k.jpg', true);
-    const nightTex = loadTex('/textures/sss_night_2k.jpg', true);
-    const specTex = loadTex('/textures/earth_specular_2k.jpg', false);
-    const normalTex = loadTex('/textures/earth_normal_2k.jpg', false);
-    const cloudTex = loadTex('/textures/sss_clouds_2k.jpg', false);
-
-    // Refined photorealistic Earth shader (delicate realistic terminator, ocean glint, night city lights)
-    const earthGeo = new THREE.SphereGeometry(1, 96, 64);
+    // Film-grade photorealistic 4K Earth shader:
+    // cloud drop shadows, Schlick Fresnel ocean sun glint, normal-mapped terrain relief,
+    // twilight ozone/Rayleigh band, thresholded golden Black Marble lights, Earthshine & airglow
+    const earthGeo = new THREE.SphereGeometry(1, 128, 96);
     const earthMat = new THREE.ShaderMaterial({
       uniforms: {
         uDayMap: { value: dayTex },
         uNightMap: { value: nightTex },
         uSpecMap: { value: specTex },
         uNormalMap: { value: normalTex },
+        uCloudMap: { value: cloudTex },
+        uCloudOffset: { value: 0.0 },
+        uShowClouds: { value: 1.0 },
         uSunDir: { value: new THREE.Vector3(1, 0.2, 0.4).normalize() },
         uUseTerminator: { value: 1.0 },
       },
@@ -520,6 +533,9 @@ export function OrbitGlobe3D({
         uniform sampler2D uNightMap;
         uniform sampler2D uSpecMap;
         uniform sampler2D uNormalMap;
+        uniform sampler2D uCloudMap;
+        uniform float uCloudOffset;
+        uniform float uShowClouds;
         uniform vec3 uSunDir;
         uniform float uUseTerminator;
         varying vec2 vUv;
@@ -531,88 +547,190 @@ export function OrbitGlobe3D({
           vec3 L = normalize(uSunDir);
           vec3 V = normalize(cameraPosition - vWorldPos);
 
-          vec3 bump = texture2D(uNormalMap, vUv).rgb * 2.0 - 1.0;
+          // Surface tangent frame for terrain relief and directional cloud shadows
           vec3 up = abs(N.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
           vec3 T = normalize(cross(up, N));
           vec3 B = normalize(cross(N, T));
-          vec3 Nb = normalize(N + (T * bump.x + B * bump.y) * 0.26);
 
-          vec3 dayCol = texture2D(uDayMap, vUv).rgb;
-          vec3 nightCol = texture2D(uNightMap, vUv).rgb;
-          float specMask = texture2D(uSpecMap, vUv).r;
+          vec3 bump = texture2D(uNormalMap, vUv).rgb * 2.0 - 1.0;
+          float specMask = smoothstep(0.18, 0.85, texture2D(uSpecMap, vUv).r);
+          float reliefScale = mix(0.42, 0.02, specMask);
+          vec3 Nb = normalize(N + (T * bump.x + B * bump.y) * reliefScale);
+
+          vec3 dayRaw = texture2D(uDayMap, vUv).rgb;
+          vec3 nightRaw = texture2D(uNightMap, vUv).rgb;
+
+          // Subtle natural color grading: deepen sapphire oceans, keep continents lifelike
+          float dayLuma = dot(dayRaw, vec3(0.299, 0.587, 0.114));
+          vec3 oceanGraded = mix(dayRaw, dayRaw * vec3(0.86, 1.04, 1.24), specMask * 0.52);
+          vec3 dayCol = mix(vec3(dayLuma), oceanGraded, 1.12);
+
+          // Projected cloud drop-shadows drifting opposite solar vector
+          float shadowShiftU = -dot(T, L) * 0.0038;
+          float shadowShiftV = dot(B, L) * 0.0032;
+          vec2 shadowUv = vec2(vUv.x - uCloudOffset + shadowShiftU, clamp(vUv.y + shadowShiftV, 0.001, 0.999));
+          float cloudCover = texture2D(uCloudMap, shadowUv).r * uShowClouds;
+          float cloudShadow = 1.0 - smoothstep(0.20, 0.88, cloudCover) * 0.44 * uUseTerminator;
 
           float rawNdl = dot(N, L);
           float litNdl = max(0.0, dot(Nb, L));
-          float dayFactor = smoothstep(-0.14, 0.22, rawNdl);
+          // Slightly wrapped diffuse replicates atmospheric sky bounce across continents
+          float wrappedDiffuse = pow(clamp((litNdl + 0.08) / 1.08, 0.0, 1.0), 0.92);
+          float dayFactor = smoothstep(-0.12, 0.18, rawNdl);
           float dayMix = mix(1.0, dayFactor, uUseTerminator);
 
-          vec3 dayShaded = dayCol * (0.28 + 1.15 * litNdl);
-          vec3 ambientLift = dayCol * mix(0.055, 0.95, 1.0 - uUseTerminator);
+          vec3 dayShaded = dayCol * (0.14 + 1.32 * wrappedDiffuse) * cloudShadow;
+          // Earthshine / deep slate ambient floor on night continents instead of crushed black
+          vec3 earthshine = dayCol * mix(vec3(0.045, 0.058, 0.085), vec3(0.95), 1.0 - uUseTerminator);
 
-          // Crisp oceanic specular solar reflection
+          // Dual-lobe Schlick Fresnel oceanic sun glint
           vec3 H = normalize(L + V);
-          float spec = pow(max(0.0, dot(N, H)), 54.0) * specMask * smoothstep(0.0, 0.3, rawNdl) * uUseTerminator;
-          vec3 glint = vec3(0.82, 0.9, 1.0) * spec * 0.58;
+          float ndv = max(0.0, dot(N, V));
+          float fresnelW = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
+          float specCore = pow(max(0.0, dot(N, H)), 96.0);
+          float specSheen = pow(max(0.0, dot(N, H)), 18.0) * 0.22;
+          float oceanMask = specMask * smoothstep(-0.02, 0.25, rawNdl) * cloudShadow * uUseTerminator;
+          vec3 glint = mix(vec3(0.76, 0.89, 1.0), vec3(1.0, 0.96, 0.88), specCore) * (specCore * 0.85 + specSheen) * (0.45 + fresnelW * 1.1) * oceanMask;
 
-          // Subtle ISS-realistic twilight scattering hairline (never thick orange)
-          float twilight = exp(-pow((rawNdl + 0.015) * 18.0, 2.0)) * uUseTerminator;
-          vec3 duskTint = mix(vec3(0.68, 0.34, 0.16), vec3(0.14, 0.42, 0.86), smoothstep(-0.04, 0.08, rawNdl)) * twilight * 0.12;
+          // Subtle ISS twilight scattering: warm peach-amber cusp -> cobalt civil dusk
+          float amberBand = exp(-pow((rawNdl + 0.005) * 20.0, 2.0)) * uUseTerminator;
+          float indigoBand = exp(-pow((rawNdl + 0.075) * 14.0, 2.0)) * uUseTerminator;
+          vec3 duskTint = vec3(0.86, 0.36, 0.14) * amberBand * (0.18 + 0.06 * specMask) + vec3(0.08, 0.28, 0.72) * indigoBand * 0.14;
 
-          // Golden NASA Black Marble city lights on dark hemisphere
-          float nightMask = (1.0 - smoothstep(-0.20, 0.06, rawNdl)) * uUseTerminator;
-          vec3 cityLights = pow(nightCol, vec3(0.80)) * vec3(1.22, 0.98, 0.72) * nightMask * 1.65;
+          // Clean thresholded NASA/SSS Black Marble golden city lights (suppresses blue ocean floor haze)
+          float nightMask = (1.0 - smoothstep(-0.14, 0.04, rawNdl)) * uUseTerminator;
+          float nightLum = max(nightRaw.r, nightRaw.g * 0.88);
+          float cityMask = smoothstep(0.08, 0.36, nightLum);
+          vec3 cityLights = pow(nightRaw, vec3(0.76)) * vec3(1.42, 0.98, 0.56) * cityMask * nightMask * 2.15;
 
-          // Crisp thin blue atmospheric horizon scatter
-          float fresnel = pow(1.0 - max(0.0, dot(N, V)), 3.6);
-          vec3 horizon = vec3(0.32, 0.64, 1.0) * fresnel * (0.09 + 0.46 * dayMix);
+          // Rayleigh sky scatter hugging sunlit limb + delicate 557.7 nm night airglow whisper
+          float rimPow = pow(1.0 - ndv, 3.5);
+          vec3 dayLimb = vec3(0.28, 0.64, 1.0) * rimPow * (0.08 + 0.62 * dayMix);
+          float nightAirglow = pow(1.0 - ndv, 5.2) * (1.0 - dayMix) * uUseTerminator;
+          vec3 airglowCol = vec3(0.18, 0.52, 0.42) * nightAirglow * 0.14;
 
-          gl_FragColor = vec4(mix(ambientLift, dayShaded, dayMix) + glint + duskTint + cityLights + horizon, 1.0);
+          // Subtle solar occlusion dimming when looking directly from shadow side
+          vec3 finalCol = mix(earthshine, dayShaded, dayMix) + glint + duskTint + cityLights + dayLimb + airglowCol;
+          gl_FragColor = vec4(finalCol, 1.0);
         }
       `,
     });
     earthGroup.add(new THREE.Mesh(earthGeo, earthMat));
 
-    // Drifting 2K cloud sphere
-    const cloudGeo = new THREE.SphereGeometry(1.0085, 72, 48);
+    // High-resolution 4K cloud deck with terminator forward scatter and city-light bounce
+    const cloudGeo = new THREE.SphereGeometry(1.0075, 96, 64);
     const cloudMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       uniforms: {
         uCloudMap: { value: cloudTex },
+        uNightMap: { value: nightTex },
+        uCloudOffset: { value: 0.0 },
         uSunDir: { value: new THREE.Vector3(1, 0.2, 0.4).normalize() },
         uUseTerminator: { value: 1.0 },
       },
       vertexShader: `
         varying vec2 vUv;
         varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
         void main() {
           vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
           vWorldNormal = normalize(mat3(modelMatrix) * normal);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * viewMatrix * wp;
         }
       `,
       fragmentShader: `
         uniform sampler2D uCloudMap;
+        uniform sampler2D uNightMap;
+        uniform float uCloudOffset;
         uniform vec3 uSunDir;
         uniform float uUseTerminator;
         varying vec2 vUv;
         varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
         void main() {
+          vec3 N = normalize(vWorldNormal);
+          vec3 L = normalize(uSunDir);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+
           float c = texture2D(uCloudMap, vUv).r;
-          float alpha = smoothstep(0.24, 0.88, c) * 0.48;
-          float ndl = dot(normalize(vWorldNormal), normalize(uSunDir));
-          float day = smoothstep(-0.18, 0.26, ndl);
-          float lit = mix(0.92, mix(0.07, 1.0, day), uUseTerminator);
-          float dusk = exp(-pow((ndl + 0.01) * 16.0, 2.0)) * uUseTerminator;
-          gl_FragColor = vec4(vec3(lit) + vec3(0.18, 0.09, 0.04) * dusk, alpha);
+          float alpha = smoothstep(0.16, 0.86, c) * 0.72;
+          if (alpha < 0.005) discard;
+
+          float ndl = dot(N, L);
+          float day = smoothstep(-0.14, 0.24, ndl);
+          // Slight limb brightening mimics multiple scattering inside cloud tops
+          float ndv = max(0.0, dot(N, V));
+          float scatter = pow(1.0 - ndv, 2.2) * 0.16 * day;
+          float lit = mix(0.95, mix(0.04, 1.08, day) + scatter, uUseTerminator);
+
+          // Warm golden-rose sunset grazing along twilight cloud decks
+          float dusk = exp(-pow((ndl + 0.005) * 17.0, 2.0)) * uUseTerminator;
+          vec3 baseCol = vec3(lit) + vec3(0.42, 0.19, 0.08) * dusk;
+
+          // Subtle urban sodium glow bouncing into low cloud bases on the night side
+          vec2 cityUv = vec2(vUv.x + uCloudOffset, vUv.y);
+          vec3 citySample = texture2D(uNightMap, cityUv).rgb;
+          float cityGlow = smoothstep(0.14, 0.48, max(citySample.r, citySample.g * 0.85));
+          float nightMask = (1.0 - smoothstep(-0.16, 0.04, ndl)) * uUseTerminator;
+          baseCol += vec3(0.95, 0.66, 0.34) * cityGlow * nightMask * 0.28;
+
+          gl_FragColor = vec4(baseCol, alpha * mix(0.88, 1.0, day));
         }
       `,
     });
     const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
     earthGroup.add(cloudMesh);
 
-    // Seamless outer Rayleigh atmosphere (melts softly to 0 alpha before sphere boundary)
-    const atmoGeo = new THREE.SphereGeometry(1.064, 72, 48);
+    // Dual-layer ISS atmospheric limb:
+    // 1) Inner razor-crisp cyan-white Rayleigh horizon band
+    const innerAtmoGeo = new THREE.SphereGeometry(1.022, 96, 64);
+    const innerAtmoMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uSunDir: { value: new THREE.Vector3(1, 0.2, 0.4).normalize() },
+        uUseTerminator: { value: 1.0 },
+      },
+      vertexShader: `
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uSunDir;
+        uniform float uUseTerminator;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 N = normalize(vWorldNormal);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float ndv = dot(N, -V);
+          float rim = clamp(0.62 - ndv, 0.0, 1.0);
+          float band = pow(rim, 4.8) * smoothstep(0.0, 0.14, rim);
+          float sunDot = dot(N, normalize(uSunDir));
+          float sunSide = smoothstep(-0.28, 0.38, sunDot);
+          float cusp = exp(-pow((sunDot + 0.02) * 8.0, 2.0)) * uUseTerminator;
+          float weight = mix(0.85, mix(0.08, 1.25, sunSide), uUseTerminator);
+          vec3 baseBlue = mix(vec3(0.14, 0.42, 0.92), vec3(0.62, 0.87, 1.0), sunSide * 0.85);
+          vec3 col = mix(baseBlue, vec3(0.95, 0.56, 0.32), cusp * 0.34);
+          gl_FragColor = vec4(col, band * weight * 0.92);
+        }
+      `,
+    });
+    scene.add(new THREE.Mesh(innerAtmoGeo, innerAtmoMat));
+
+    // 2) Wide soft outer cobalt exosphere melting smoothly to zero
+    const atmoGeo = new THREE.SphereGeometry(1.115, 84, 56);
     const atmoMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -640,12 +758,12 @@ export function OrbitGlobe3D({
         void main() {
           vec3 N = normalize(vWorldNormal);
           vec3 V = normalize(cameraPosition - vWorldPos);
-          float rim = clamp(0.56 - dot(N, -V), 0.0, 1.0);
-          float intensity = pow(rim, 4.4) * smoothstep(0.0, 0.14, rim);
-          float sunSide = smoothstep(-0.34, 0.42, dot(N, normalize(uSunDir)));
-          float weight = mix(0.8, mix(0.1, 1.15, sunSide), uUseTerminator);
-          vec3 col = mix(vec3(0.12, 0.36, 0.78), vec3(0.46, 0.76, 1.0), sunSide * 0.75);
-          gl_FragColor = vec4(col, intensity * weight * 0.82);
+          float rim = clamp(0.68 - dot(N, -V), 0.0, 1.0);
+          float intensity = pow(rim, 4.2) * smoothstep(0.0, 0.22, rim);
+          float sunSide = smoothstep(-0.36, 0.45, dot(N, normalize(uSunDir)));
+          float weight = mix(0.7, mix(0.06, 0.95, sunSide), uUseTerminator);
+          vec3 col = mix(vec3(0.08, 0.26, 0.72), vec3(0.32, 0.66, 1.0), sunSide * 0.75);
+          gl_FragColor = vec4(col, intensity * weight * 0.56);
         }
       `,
     });
@@ -769,7 +887,7 @@ export function OrbitGlobe3D({
         if (priPts.length >= 4) overlayGroup.add(buildGradientOrbitLine(priPts, '#78bce6', 0.95));
       }
       if (conj && secObj) {
-        const threatHex = s.stagedManeuver ? '#7d828e' : riskColorHex(conj.riskTier);
+        const threatHex = s.stagedManeuver ? '#949494' : riskColorHex(conj.riskTier);
         const secPts = sampleOrbitTrack(secObj, conj.tcaMs, 160, 1.04).map((pt) =>
           applyFrameToVec(pt.position, s.referenceFrame === 'ECEF' ? getGmstRad(pt.timeMs) : 0, s.referenceFrame)
         );
@@ -966,7 +1084,9 @@ export function OrbitGlobe3D({
 
       earthGroup.rotation.y = s.referenceFrame === 'ECI' ? gmst : 0;
       cloudMesh.visible = s.showClouds;
-      cloudMesh.rotation.y = elapsedSec * 0.0032;
+      const cloudRot = elapsedSec * 0.0028;
+      cloudMesh.rotation.y = cloudRot;
+      const cloudUvOffset = cloudRot / (Math.PI * 2);
       stationGroup.visible = s.showGroundStations;
 
       const sun = getSunDirection(nowMs);
@@ -980,8 +1100,13 @@ export function OrbitGlobe3D({
 
       earthMat.uniforms.uSunDir.value.copy(sunVec);
       earthMat.uniforms.uUseTerminator.value = s.showTerminator ? 1.0 : 0.0;
+      earthMat.uniforms.uCloudOffset.value = cloudUvOffset;
+      earthMat.uniforms.uShowClouds.value = s.showClouds ? 1.0 : 0.0;
       cloudMat.uniforms.uSunDir.value.copy(sunVec);
       cloudMat.uniforms.uUseTerminator.value = s.showTerminator ? 1.0 : 0.0;
+      cloudMat.uniforms.uCloudOffset.value = cloudUvOffset;
+      innerAtmoMat.uniforms.uSunDir.value.copy(sunVec);
+      innerAtmoMat.uniforms.uUseTerminator.value = s.showTerminator ? 1.0 : 0.0;
       atmoMat.uniforms.uSunDir.value.copy(sunVec);
       atmoMat.uniforms.uUseTerminator.value = s.showTerminator ? 1.0 : 0.0;
 
@@ -1091,7 +1216,7 @@ export function OrbitGlobe3D({
         controls.autoRotate = !reduced;
         controls.autoRotateSpeed = 0.3;
         if (cw >= 1024) {
-          camera.setViewOffset(cw, ch, -cw * 0.16, 0, cw, ch);
+          camera.setViewOffset(cw, ch, -cw * 0.23, -ch * 0.015, cw, ch);
         } else {
           camera.clearViewOffset();
         }
@@ -1110,8 +1235,8 @@ export function OrbitGlobe3D({
         lastLabelSync = nowPerf;
         const w = container.clientWidth;
         const h = container.clientHeight;
-        const minX = w >= 1024 && s.leftPanelOpen ? 312 : 48;
-        const maxX = w >= 1024 && s.rightPanelOpen ? w - 420 : w - 120;
+        const minX = w >= 1024 && s.leftPanelOpen ? 316 : 48;
+        const maxX = w >= 1024 && s.rightPanelOpen ? w - 548 : w - 208;
         const inSafeZone = (p: { x: number; y: number; visible: boolean }) =>
           p.visible && p.x > minX && p.x < maxX && p.y > 76 && p.y < h - 78;
         const next: ProjectedLabel[] = [];
@@ -1180,12 +1305,13 @@ export function OrbitGlobe3D({
       disposeGroup(primaryModel);
       disposeGroup(secondaryModel);
       disposeGroup(stationGroup);
-      [dayTex, nightTex, specTex, normalTex, cloudTex, sunTex].forEach((t) => t.dispose());
+      [dayTex, nightTex, specTex, normalTex, cloudTex, moonTex, sunTex].forEach((t) => t.dispose());
       (sunSprite.material as THREE.SpriteMaterial).dispose();
       moonGeo.dispose(); moonMat.dispose();
       starGeo.dispose(); starMat.dispose();
       earthGeo.dispose(); earthMat.dispose();
       cloudGeo.dispose(); cloudMat.dispose();
+      innerAtmoGeo.dispose(); innerAtmoMat.dispose();
       atmoGeo.dispose(); atmoMat.dispose();
       stDotGeo.dispose(); Object.values(stMats).forEach((m) => m.dispose());
       objGeo.dispose(); objMat.dispose();
@@ -1203,17 +1329,17 @@ export function OrbitGlobe3D({
 
   if (webglError) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[#07080a] p-6 text-sm text-[#a0a5b1]">
+      <div className="flex h-full w-full items-center justify-center bg-[#000000] p-6 body-6 text-[#a3a3a3]">
         {webglError}
       </div>
     );
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#040508]">
+    <div className="relative h-full w-full overflow-hidden bg-[#000000]">
       <div
         ref={containerRef}
-        className={`h-full w-full transition-opacity duration-700 ${texturesReady ? 'opacity-100' : 'opacity-75'}`}
+        className={`h-full w-full transition-opacity duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${texturesReady ? 'opacity-100' : 'opacity-80'}`}
         aria-label="Interactive 3D Earth orbital view"
       />
 
@@ -1226,45 +1352,45 @@ export function OrbitGlobe3D({
             className="pointer-events-none absolute z-10 -translate-y-1/2 pl-3"
             style={{ left: lb.x + 8, top: lb.y }}
           >
-            <div className="flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[rgba(238,240,244,0.12)] bg-[#0c0d11]/82 px-2 py-0.5 text-[10.5px] font-medium text-[#eef0f4] backdrop-blur-md">
+            <div className="flex items-center gap-2 whitespace-nowrap rounded-lg border border-white/12 bg-[#181818]/90 px-2 py-1 caption-4 text-[#f5f5f5] backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: lb.color }} aria-hidden="true" />
               <span>{lb.text}</span>
-              {lb.sub && <span className="font-mono text-[10px] font-normal text-[#a0a5b1] tabular-nums">{lb.sub}</span>}
+              {lb.sub && <span className="font-mono caption-5 text-[#a3a3a3] tabular-nums">{lb.sub}</span>}
             </div>
           </div>
         ))}
 
       {/* Refined camera pill bar (subtle liquid-rim highlight) */}
       {!ambientMode && (
-      <div className="pointer-events-auto absolute top-[102px] left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-[10px] liquid-pill p-1 lg:top-[64px]">
+      <div className="pointer-events-auto absolute top-[104px] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-xl liquid-pill p-1 lg:top-16">
         <button
           type="button"
           onClick={handleFocusPair}
           disabled={!selectedConjunction}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium text-[#eef0f4] transition-colors hover:bg-[rgba(238,240,244,0.08)] disabled:opacity-40"
+          className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 button-xsm text-[#f5f5f5] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/10 active:scale-[0.98] disabled:opacity-40"
           title="Focus on TCA pair (F)"
         >
-          <Crosshair className="h-3.5 w-3.5 text-[#a0a5b1]" strokeWidth={1.5} aria-hidden="true" />
+          <Crosshair className="h-3.5 w-3.5 text-[#a3a3a3]" weight="regular" aria-hidden="true" />
           Focus
         </button>
         <button
           type="button"
           onClick={handleToggleFollow}
           disabled={!selectedConjunction}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] transition-colors disabled:opacity-40 ${
-            followMode ? 'bg-[#23262e] text-[#eef0f4]' : 'text-[#a0a5b1] hover:bg-[rgba(238,240,244,0.08)] hover:text-[#eef0f4]'
+          className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 button-xsm transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:opacity-40 ${
+            followMode ? 'bg-[#272727] text-[#f5f5f5]' : 'text-[#a3a3a3] hover:bg-white/10 hover:text-[#f5f5f5]'
           }`}
           title="Orbital chase camera (V)"
         >
-          <Video className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+          <VideoCamera className="h-3.5 w-3.5" weight="regular" aria-hidden="true" />
           Follow
         </button>
         <button
           type="button"
           onClick={handlePolarView}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] text-[#a0a5b1] transition-colors hover:bg-[rgba(238,240,244,0.08)] hover:text-[#eef0f4]"
+          className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 button-xsm text-[#a3a3a3] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/10 hover:text-[#f5f5f5] active:scale-[0.98]"
         >
-          <Compass className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+          <Compass className="h-3.5 w-3.5" weight="regular" aria-hidden="true" />
           Polar
         </button>
         <button
@@ -1275,23 +1401,23 @@ export function OrbitGlobe3D({
               return !v;
             })
           }
-          className={`inline-flex cursor-pointer items-center rounded-[7px] p-1.5 transition-colors ${
-            showLabels ? 'bg-[#23262e] text-[#eef0f4]' : 'text-[#7d828e] hover:text-[#eef0f4]'
+          className={`inline-flex cursor-pointer items-center rounded-lg p-1.5 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
+            showLabels ? 'bg-[#272727] text-[#f5f5f5]' : 'text-[#8a8a8a] hover:text-[#f5f5f5]'
           }`}
           aria-label="Toggle 3D labels"
           aria-pressed={showLabels}
           title="Toggle labels"
         >
-          <Tag className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <Tag className="h-3.5 w-3.5" weight="regular" />
         </button>
         <button
           type="button"
           onClick={handleResetView}
-          className="inline-flex cursor-pointer items-center rounded-[7px] p-1.5 text-[#a0a5b1] transition-colors hover:bg-[rgba(238,240,244,0.08)] hover:text-[#eef0f4]"
+          className="inline-flex cursor-pointer items-center rounded-lg p-1.5 text-[#a3a3a3] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/10 hover:text-[#f5f5f5] active:scale-[0.98]"
           aria-label="Reset camera"
           title="Reset camera (R)"
         >
-          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <ArrowCounterClockwise className="h-3.5 w-3.5" weight="regular" />
         </button>
       </div>
       )}
@@ -1299,22 +1425,22 @@ export function OrbitGlobe3D({
       {/* Hover telemetry card */}
       {!ambientMode && hoverInfo && (
         <div
-          className="pointer-events-none absolute z-30 min-w-[208px] rounded-[10px] floating-panel px-3 py-2.5 text-[12px]"
+          className="pointer-events-none absolute z-30 min-w-[208px] rounded-xl floating-panel p-3 caption-2"
           style={{
             left: Math.min(hoverInfo.x + 16, (containerRef.current?.clientWidth ?? 900) - 228),
             top: Math.max(64, hoverInfo.y - 12),
           }}
         >
-          <div className="truncate font-medium text-[#eef0f4]">{hoverInfo.object.name}</div>
-          <div className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-0.5 font-mono text-[11px] tabular-nums">
-            <span className="text-[#7d828e]">NORAD</span>
-            <span className="text-right text-[#d2d6df]">{hoverInfo.object.noradId}</span>
-            <span className="text-[#7d828e]">Altitude</span>
-            <span className="text-right text-[#d2d6df]">{hoverInfo.altKm.toFixed(1)} km</span>
-            <span className="text-[#7d828e]">Velocity</span>
-            <span className="text-right text-[#d2d6df]">{hoverInfo.velKmS.toFixed(2)} km/s</span>
-            <span className="text-[#7d828e]">Subpoint</span>
-            <span className="text-right text-[#d2d6df]">
+          <div className="truncate title-5 text-[#f5f5f5]">{hoverInfo.object.name}</div>
+          <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 font-mono caption-5 tabular-nums">
+            <span className="text-[#8a8a8a]">NORAD</span>
+            <span className="text-right text-[#d4d4d4]">{hoverInfo.object.noradId}</span>
+            <span className="text-[#8a8a8a]">Altitude</span>
+            <span className="text-right text-[#d4d4d4]">{hoverInfo.altKm.toFixed(1)} km</span>
+            <span className="text-[#8a8a8a]">Velocity</span>
+            <span className="text-right text-[#d4d4d4]">{hoverInfo.velKmS.toFixed(2)} km/s</span>
+            <span className="text-[#8a8a8a]">Subpoint</span>
+            <span className="text-right text-[#d4d4d4]">
               {hoverInfo.latDeg.toFixed(1)}°, {hoverInfo.lonDeg.toFixed(1)}°
             </span>
           </div>

@@ -1,4 +1,11 @@
-import { AlertTriangle, ArrowRight, Download, PanelRightClose, PlayCircle, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  DownloadSimple,
+  PlayCircle,
+  ShieldCheck,
+  SidebarSimple,
+  Warning,
+} from '@phosphor-icons/react';
 import type { ConjunctionEvent, ManeuverCandidate } from '../types/orbital';
 import { reprojectBPlaneMiss } from '../engine/frameMath';
 import { computePcMax, formatPc } from '../engine/probability';
@@ -68,7 +75,6 @@ export function ConjunctionInspector({
     downloadTextFile(`CDM_${c.primaryId}_${c.secondaryId}.json`, JSON.stringify(cdm, null, 2));
   };
 
-  // Authentic CCSDS 508.0-B-1 Conjunction Data Message (Key-Value Notation)
   const handleExportKvn = () => {
     const kvn = [
       'CCSDS_CDM_VERS = 1.0',
@@ -91,7 +97,6 @@ export function ConjunctionInspector({
       'OBJECT = OBJECT1',
       `OBJECT_DESIGNATOR = ${c.primaryId}`,
       `OBJECT_NAME = ${c.primaryName}`,
-      // SGP4/SDP4 ephemerides are expressed natively in True Equator Mean Equinox (TEME)
       'REF_FRAME = TEME',
       'META_STOP',
       'DATA_START',
@@ -132,27 +137,27 @@ export function ConjunctionInspector({
   return (
     <aside
       aria-label="Conjunction details"
-      className="flex h-full min-h-0 w-full flex-col rounded-[14px] floating-panel overflow-hidden"
+      className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl floating-panel"
     >
       {/* Header */}
-      <div className="border-b border-[rgba(238,240,244,0.08)] p-4 pb-3">
+      <div className="border-b border-white/10 p-4 pb-3">
         <div className="flex items-center justify-between gap-2">
           <RiskBadge tier={c.riskTier} mitigated={Boolean(committedManeuver)} />
           {onCollapse && (
             <button
               type="button"
               onClick={onCollapse}
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[#7d828e] transition-colors hover:bg-[#1e212a] hover:text-[#eef0f4]"
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#949494] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#272727] hover:text-[#f5f5f5]"
               aria-label="Hide event details"
             >
-              <PanelRightClose className="h-4 w-4" strokeWidth={1.5} />
+              <SidebarSimple className="h-4 w-4 scale-x-[-1]" weight="regular" />
             </button>
           )}
         </div>
-        <h2 className="mt-2 truncate text-[16px] font-medium tracking-[-0.01em] text-[#eef0f4]">
+        <h2 className="mt-2 truncate title-3 text-[#f5f5f5]">
           {c.primaryName}
         </h2>
-        <div className="mt-0.5 flex items-center gap-2 text-[12.5px] text-[#a0a5b1]">
+        <div className="mt-0.5 flex items-center gap-2 caption-2 text-[#b5b5b5]">
           <span className="truncate">vs {c.secondaryName}</span>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -161,7 +166,7 @@ export function ConjunctionInspector({
           <button
             type="button"
             onClick={() => onJumpToTca(c.tcaMs)}
-            className="ml-auto cursor-pointer font-mono text-[11px] text-[#a0a5b1] underline decoration-[rgba(238,240,244,0.22)] underline-offset-2 transition-colors hover:text-[#eef0f4]"
+            className="ml-auto cursor-pointer whitespace-nowrap font-mono caption-5 text-[#b5b5b5] underline decoration-white/25 underline-offset-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#f5f5f5]"
             title="Jump clock to TCA"
           >
             {formatUtcFull(c.tcaMs).slice(13)}
@@ -171,11 +176,11 @@ export function ConjunctionInspector({
 
       {/* Body */}
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
-        <p className="text-[12px] leading-relaxed text-[#b2b7c2]">{plainSummary}</p>
+        <p className="caption-2 leading-relaxed text-[#d4d4d4]">{plainSummary}</p>
 
         {c.stackMembers && c.stackMembers.length > 0 && (
-          <div className="rounded-[10px] border border-[rgba(238,240,244,0.08)] bg-[#131418] px-3 py-2 text-[11.5px] leading-snug text-[#a0a5b1]">
-            <span className="font-medium text-[#d2d6df]">
+          <div className="rounded-xl border border-white/10 bg-[#1f1f1f] px-3 py-2 caption-5 leading-snug text-[#b5b5b5]">
+            <span className="font-medium text-[#e0e0e0]">
               Docked station stack ({c.stackMembers.length} additional module{c.stackMembers.length === 1 ? '' : 's'}):
             </span>{' '}
             {c.stackMembers.join(', ')}
@@ -183,28 +188,28 @@ export function ConjunctionInspector({
         )}
 
         {committedManeuver && (
-          <div className="rounded-[10px] border border-[#42c5b1]/30 bg-[#42c5b1]/8 px-3 py-2.5 text-[12px] leading-snug">
+          <div className="rounded-xl border border-[#42c5b1]/35 bg-[#42c5b1]/10 px-3 py-3 caption-5 leading-snug">
             <div className="flex items-center justify-between font-medium text-[#72d8c8]">
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                <ShieldCheck className="h-4 w-4" weight="regular" aria-hidden="true" />
                 Burn committed
               </span>
-              <span className="font-mono text-[11px] tabular-nums">
+              <span className="font-mono caption-5 tabular-nums">
                 Δv {committedManeuver.dvMagMps.toFixed(3)} m/s
               </span>
             </div>
-            <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[11px] text-[#d2d6df] tabular-nums">
-              <span className="text-[#a0a5b1]">Miss</span>
+            <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 font-mono caption-5 text-[#e0e0e0] tabular-nums">
+              <span className="text-[#b5b5b5]">Miss</span>
               <span className="text-right">
                 {c.missDistanceKm.toFixed(2)} → <span className="text-[#72d8c8]">{committedManeuver.newMissKm.toFixed(2)} km</span>
               </span>
-              <span className="text-[#a0a5b1]">Pc</span>
+              <span className="text-[#b5b5b5]">Pc</span>
               <span className="text-right">
                 {formatPc(c.pcFoster)} → <span className="text-[#72d8c8]">{formatPc(committedManeuver.newPcFoster)}</span>
               </span>
-              <span className="text-[#a0a5b1]">Propellant</span>
+              <span className="text-[#b5b5b5]">Propellant</span>
               <span className="text-right">{committedManeuver.propellantKg.toFixed(3)} kg</span>
-              <span className="text-[#a0a5b1]">Secondary</span>
+              <span className="text-[#b5b5b5]">Secondary</span>
               <span className="text-right text-[#7bd3a7]">
                 {committedManeuver.secondarySafe ? 'Clear' : `${committedManeuver.secondaryConflicts.length} hit`}
               </span>
@@ -213,32 +218,32 @@ export function ConjunctionInspector({
         )}
 
         {dilutionAlert && (
-          <div className="flex items-start gap-2 rounded-[10px] border border-[#dfa13d]/30 bg-[#dfa13d]/8 px-3 py-2.5 text-[12px] leading-snug text-[#f2cf8d]">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#dfa13d]" strokeWidth={1.6} aria-hidden="true" />
+          <div className="flex items-start gap-2 rounded-xl border border-[#dfa13d]/35 bg-[#dfa13d]/10 px-3 py-3 caption-5 leading-snug text-[#f2cf8d]">
+            <Warning className="mt-0.5 h-4 w-4 shrink-0 text-[#dfa13d]" weight="regular" aria-hidden="true" />
             <span>
-              Stale TLE ({c.maxEpochAgeDays.toFixed(1)}d) triggered probability dilution. Worst-case{' '}
+              Stale TLE ({c.maxEpochAgeDays.toFixed(1)}d) triggered probability dilution. Worst case{' '}
               <span className="font-mono">Pc_max {formatPc(c.pcMax)}</span> weighted higher.
             </span>
           </div>
         )}
 
-        {/* Quiet 2x2 numeric figures (no noisy sparklines or icon clutter) */}
+        {/* Quiet 2x2 numeric figures */}
         <div className="grid grid-cols-2 gap-3">
           <div>
             <div className="field-label inline-flex items-center">
               Collision probability
               <InfoTip
                 label="Collision probability (Pc)"
-                body="Computed via Foster (1992) 2D polar quadrature on the encounter B-plane. Pc_max is Alfano's worst-case bound under scaled uncertainty."
+                body="Computed via Foster (1992) 2D polar quadrature on the encounter B plane. Pc_max is Alfano's worst case bound under scaled uncertainty."
               />
             </div>
             <div
-              className="mt-1 font-mono text-[20px] font-medium tracking-[-0.02em] tabular-nums"
-              style={{ color: committedManeuver ? '#72d8c8' : c.riskTier === 'EMERGENCY' ? '#f08689' : '#eef0f4' }}
+              className="mt-1 font-mono title-1 tabular-nums"
+              style={{ color: committedManeuver ? '#72d8c8' : c.riskTier === 'EMERGENCY' ? '#f08689' : '#f5f5f5' }}
             >
               {formatPc(shownPc)}
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-[#7d828e] tabular-nums">
+            <div className="mt-0.5 font-mono caption-5 text-[#949494] tabular-nums">
               Max {formatPc(shownPcMax)}
             </div>
           </div>
@@ -247,20 +252,20 @@ export function ConjunctionInspector({
               Miss distance
               <InfoTip
                 label="Miss distance & HBR"
-                body="Minimum 3D separation at Time of Closest Approach (TCA). HBR is the combined hard-body radius of both objects."
+                body="Minimum 3D separation at Time of Closest Approach (TCA). HBR is the combined hard body radius of both objects."
               />
             </div>
-            <div className="mt-1 font-mono text-[20px] font-medium tracking-[-0.02em] text-[#eef0f4] tabular-nums">
-              {shownMiss.toFixed(3)} <span className="text-[12px] font-normal text-[#7d828e]">km</span>
+            <div className="mt-1 font-mono title-1 text-[#f5f5f5] tabular-nums">
+              {shownMiss.toFixed(3)} <span className="caption-5 text-[#949494]">km</span>
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-[#7d828e] tabular-nums">
+            <div className="mt-0.5 font-mono caption-5 text-[#949494] tabular-nums">
               HBR {(c.bPlane.hbrKm * 1000).toFixed(0)} m
             </div>
           </div>
           <div>
             <div className="field-label">Relative speed</div>
-            <div className="mt-1 font-mono text-[16px] font-medium text-[#eef0f4] tabular-nums">
-              {c.relativeSpeedKmS.toFixed(2)} <span className="text-[12px] font-normal text-[#7d828e]">km/s</span>
+            <div className="mt-1 font-mono title-3 text-[#f5f5f5] tabular-nums">
+              {c.relativeSpeedKmS.toFixed(2)} <span className="caption-5 text-[#949494]">km/s</span>
             </div>
           </div>
           <div>
@@ -268,14 +273,14 @@ export function ConjunctionInspector({
               Adaptive risk score
               <InfoTip
                 label="Adaptive risk score"
-                body="0–100 composite ranking combining Pc, miss geometry, time urgency, energy, uncertainty age, and asset priority. Reweights automatically when stale TLEs dilute nominal Pc."
+                body="0 to 100 composite ranking combining Pc, miss geometry, time urgency, energy, uncertainty age, and asset priority. Reweights automatically when stale TLEs dilute nominal Pc."
               />
             </div>
             <div
-              className="mt-1 font-mono text-[16px] font-medium tabular-nums"
-              style={{ color: committedManeuver ? '#72d8c8' : '#eef0f4' }}
+              className="mt-1 font-mono title-3 tabular-nums"
+              style={{ color: committedManeuver ? '#72d8c8' : '#f5f5f5' }}
             >
-              {shownScore.toFixed(1)} <span className="text-[12px] font-normal text-[#7d828e]">/ 100</span>
+              {shownScore.toFixed(1)} <span className="caption-5 text-[#949494]">/ 100</span>
             </div>
           </div>
         </div>
@@ -291,8 +296,8 @@ export function ConjunctionInspector({
           height={186}
           headerTip={
             <InfoTip
-              label="Encounter B-plane (ξ, ζ)"
-              body="2D plane perpendicular to relative velocity at TCA. Shows the primary hard-body circle at origin and the secondary 1σ/2σ/3σ combined covariance ellipses."
+              label="Encounter B plane (ξ, ζ)"
+              body="2D plane perpendicular to relative velocity at TCA. Shows the primary hard body circle at origin and the secondary 1σ/2σ/3σ combined covariance ellipses."
             />
           }
         />
@@ -300,30 +305,30 @@ export function ConjunctionInspector({
         {/* RTN State */}
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[12.5px] font-medium text-[#eef0f4]">Relative state (RTN)</span>
-            <span className="font-mono text-[11px] text-[#7d828e]">Primary frame</span>
+            <span className="title-5 text-[#f5f5f5]">Relative state (RTN)</span>
+            <span className="font-mono caption-5 text-[#949494]">Primary frame</span>
           </div>
-          <table className="w-full font-mono text-[11.5px] tabular-nums">
+          <table className="w-full font-mono caption-5 tabular-nums">
             <thead>
-              <tr className="border-b border-[rgba(238,240,244,0.08)] text-[#7d828e]">
+              <tr className="border-b border-white/10 text-[#949494]">
                 <th className="py-1.5 text-left font-normal">Axis</th>
                 <th className="py-1.5 text-right font-normal">ΔPos (km)</th>
                 <th className="py-1.5 text-right font-normal">σ_comb (km)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[rgba(238,240,244,0.05)] text-[#d2d6df]">
+            <tbody className="divide-y divide-white/5 text-[#e0e0e0]">
               <tr>
-                <td className="py-1.5 font-sans text-[#a0a5b1]">Radial</td>
+                <td className="py-1.5 font-sans text-[#b5b5b5]">Radial</td>
                 <td className="py-1.5 text-right">{formatSignedKm(c.rtnDeltaKm.x)}</td>
                 <td className="py-1.5 text-right">±{c.combinedCovRTN.x.toFixed(3)}</td>
               </tr>
               <tr>
-                <td className="py-1.5 font-sans text-[#a0a5b1]">In-track</td>
+                <td className="py-1.5 font-sans text-[#b5b5b5]">In track</td>
                 <td className="py-1.5 text-right">{formatSignedKm(c.rtnDeltaKm.y)}</td>
                 <td className="py-1.5 text-right">±{c.combinedCovRTN.y.toFixed(3)}</td>
               </tr>
               <tr>
-                <td className="py-1.5 font-sans text-[#a0a5b1]">Cross-track</td>
+                <td className="py-1.5 font-sans text-[#b5b5b5]">Cross track</td>
                 <td className="py-1.5 text-right">{formatSignedKm(c.rtnDeltaKm.z)}</td>
                 <td className="py-1.5 text-right">±{c.combinedCovRTN.z.toFixed(3)}</td>
               </tr>
@@ -334,26 +339,26 @@ export function ConjunctionInspector({
         {/* Adaptive risk bars */}
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[12.5px] font-medium text-[#eef0f4]">Risk factors</span>
-            <span className="text-[11px] text-[#7d828e]">
-              {dilutionAlert ? 'Stale-adapted' : 'Nominal weights'}
+            <span className="title-5 text-[#f5f5f5]">Risk factors</span>
+            <span className="caption-5 text-[#949494]">
+              {dilutionAlert ? 'Stale adapted' : 'Nominal weights'}
             </span>
           </div>
           <div className="space-y-2">
             {factors.map((f) => (
               <div key={f.label}>
-                <div className="mb-1 flex items-center justify-between text-[11.5px]">
-                  <span className="text-[#a0a5b1]">{f.label}</span>
-                  <span className="font-mono text-[#d2d6df] tabular-nums">
-                    {f.score} <span className="text-[#7d828e]">· {Math.round(f.weight * 100)}%</span>
+                <div className="mb-1 flex items-center justify-between caption-5">
+                  <span className="text-[#b5b5b5]">{f.label}</span>
+                  <span className="font-mono text-[#e0e0e0] tabular-nums">
+                    {f.score} <span className="text-[#949494]">· {Math.round(f.weight * 100)}%</span>
                   </span>
                 </div>
-                <div className="h-[3px] w-full overflow-hidden rounded-full bg-[rgba(238,240,244,0.08)]">
+                <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/10">
                   <div
                     className="h-full rounded-full"
                     style={{
                       width: `${f.score}%`,
-                      backgroundColor: f.score >= 78 ? '#e55358' : 'rgba(238,240,244,0.52)',
+                      backgroundColor: f.score >= 78 ? '#e55358' : 'rgba(245,245,245,0.58)',
                     }}
                   />
                 </div>
@@ -364,41 +369,41 @@ export function ConjunctionInspector({
       </div>
 
       {/* Actions */}
-      <div className="flex flex-col gap-2 border-t border-[rgba(238,240,244,0.08)] p-4 pt-3">
+      <div className="flex flex-col gap-2 border-t border-white/10 p-4 pt-3">
         <button
           type="button"
           onClick={onOpenManeuverStudio}
-          className="btn-primary-light inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-4 text-[13px] font-medium"
+          className="btn-primary-light inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 button-sm"
         >
           {committedManeuver ? 'Adjust avoidance burn' : 'Plan avoidance burn'}
-          <ArrowRight className="cta-arrow h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+          <ArrowRight className="cta-arrow h-3.5 w-3.5" weight="bold" aria-hidden="true" />
         </button>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           {onReplayPass && (
             <button
               type="button"
               onClick={() => onReplayPass(c.tcaMs)}
-              className="btn-secondary-quiet inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-2 text-[11.5px]"
-              title="Jump to TCA − 55 s, focus camera, and play at 10×"
+              className="btn-secondary-quiet inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 button-xsm"
+              title="Jump to TCA minus 55 s, focus camera, and play at 10x"
             >
-              <PlayCircle className="h-3.5 w-3.5 text-[#a0a5b1]" strokeWidth={1.5} aria-hidden="true" />
+              <PlayCircle className="h-3.5 w-3.5 text-[#b5b5b5]" weight="regular" aria-hidden="true" />
               Replay
             </button>
           )}
           <button
             type="button"
             onClick={handleExportCdm}
-            className="btn-secondary-quiet inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-[8px] px-2 text-[11.5px]"
+            className="btn-secondary-quiet inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg px-2 button-xsm"
             title="Export CDM JSON"
           >
-            <Download className="h-3.5 w-3.5 text-[#a0a5b1]" strokeWidth={1.5} aria-hidden="true" />
+            <DownloadSimple className="h-3.5 w-3.5 text-[#b5b5b5]" weight="regular" aria-hidden="true" />
             CDM
           </button>
           <button
             type="button"
             onClick={handleExportKvn}
-            className="btn-secondary-quiet inline-flex h-8 cursor-pointer items-center justify-center rounded-[8px] px-2.5 font-mono text-[11px] text-[#d2d6df]"
-            title="Export CCSDS 508.0-B-1 CDM in KVN format"
+            className="btn-secondary-quiet inline-flex h-8 cursor-pointer items-center justify-center rounded-lg px-3 font-mono button-xsm text-[#e0e0e0]"
+            title="Export CCSDS 508.0 B 1 CDM in KVN format"
           >
             KVN
           </button>

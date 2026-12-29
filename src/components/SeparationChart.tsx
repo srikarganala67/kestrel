@@ -76,10 +76,10 @@ export function SeparationChart({
   const hoverPost = hoverT !== null && postCurve ? Math.hypot(minPost, vEff * hoverT) : null;
 
   return (
-    <div className="rounded-[10px] border border-[rgba(238,240,244,0.08)] bg-[#0c0d10] p-3">
+    <div className="rounded-xl border border-white/10 bg-[#181818] p-3">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-[12px] font-medium text-[#d2d6df]">Separation range (km)</span>
-        <span className="font-mono text-[10.5px] text-[#a0a5b1] tabular-nums">
+        <span className="text-xs font-medium text-[#e0e0e0]">Separation range (km)</span>
+        <span className="font-mono text-xs text-[#b5b5b5] tabular-nums">
           {hoverT !== null && hoverNom !== null
             ? `${hoverT >= 0 ? '+' : ''}${hoverT.toFixed(2)}s · ${hoverNom.toFixed(2)}${hoverPost !== null ? ` → ${hoverPost.toFixed(2)}` : ''} km`
             : `±${fmtSpan} s · Hover curve`}
@@ -105,17 +105,17 @@ export function SeparationChart({
         </defs>
         {yTicks.map((t) => (
           <g key={t}>
-            <line x1={padL} y1={yOf(t)} x2={width - padR} y2={yOf(t)} stroke="rgba(238,240,244,0.06)" strokeWidth={1} />
-            <text x={padL - 6} y={yOf(t) + 3.5} textAnchor="end" fill="#a0a5b1" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+            <line x1={padL} y1={yOf(t)} x2={width - padR} y2={yOf(t)} stroke="rgba(255,255,255,0.06)" strokeWidth={1} />
+            <text x={padL - 6} y={yOf(t) + 3.5} textAnchor="end" fill="#b5b5b5" fontSize="10" fontFamily="Geist Mono, monospace">
               {t % 1 === 0 ? t.toFixed(0) : t.toFixed(1)}
             </text>
           </g>
         ))}
 
-        <line x1={xOf(0)} y1={padT} x2={xOf(0)} y2={padT + plotH} stroke="rgba(238,240,244,0.16)" strokeWidth={1} strokeDasharray="3 3" />
-        <text x={xOf(0)} y={padT + plotH + 16} textAnchor="middle" fill="#eef0f4" fontSize="10" fontFamily="IBM Plex Mono, monospace">TCA</text>
-        <text x={padL} y={padT + plotH + 16} textAnchor="start" fill="#a0a5b1" fontSize="10" fontFamily="IBM Plex Mono, monospace">-{fmtSpan}s</text>
-        <text x={width - padR} y={padT + plotH + 16} textAnchor="end" fill="#a0a5b1" fontSize="10" fontFamily="IBM Plex Mono, monospace">+{fmtSpan}s</text>
+        <line x1={xOf(0)} y1={padT} x2={xOf(0)} y2={padT + plotH} stroke="rgba(255,255,255,0.16)" strokeWidth={1} strokeDasharray="3 3" />
+        <text x={xOf(0)} y={padT + plotH + 16} textAnchor="middle" fill="#f5f5f5" fontSize="10" fontFamily="Geist Mono, monospace">TCA</text>
+        <text x={padL} y={padT + plotH + 16} textAnchor="start" fill="#b5b5b5" fontSize="10" fontFamily="Geist Mono, monospace">-{fmtSpan}s</text>
+        <text x={width - padR} y={padT + plotH + 16} textAnchor="end" fill="#b5b5b5" fontSize="10" fontFamily="Geist Mono, monospace">+{fmtSpan}s</text>
 
         <line x1={padL} y1={yOf(safetyThresholdKm)} x2={width - padR} y2={yOf(safetyThresholdKm)} stroke="#dfa13d" strokeWidth={1} strokeDasharray="4 3" opacity={0.75} />
         <g clipPath={`url(#${clipId})`}>
@@ -125,13 +125,13 @@ export function SeparationChart({
 
         {hoverT !== null && hoverNom !== null && (
           <g>
-            <line x1={xOf(hoverT)} y1={padT} x2={xOf(hoverT)} y2={padT + plotH} stroke="rgba(238,240,244,0.35)" strokeWidth={1} />
+            <line x1={xOf(hoverT)} y1={padT} x2={xOf(hoverT)} y2={padT + plotH} stroke="rgba(255,255,255,0.35)" strokeWidth={1} />
             <circle cx={xOf(hoverT)} cy={yOf(hoverNom)} r={3.2} fill="#e55358" />
             {hoverPost !== null && <circle cx={xOf(hoverT)} cy={yOf(hoverPost)} r={3.2} fill="#42c5b1" />}
           </g>
         )}
       </svg>
-      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-[#7d828e]">
+      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#949494]">
         <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-3 bg-[#e55358]" aria-hidden="true" /> Nominal</span>
         {postBurnSamples && (
           <span className="inline-flex items-center gap-1.5 text-[#72d8c8]"><span className="h-0.5 w-3 bg-[#42c5b1]" aria-hidden="true" /> Post-burn</span>

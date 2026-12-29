@@ -1,4 +1,12 @@
-import { Cloud, Globe2, Map, Pause, Play, Radio, RotateCcw } from 'lucide-react';
+import {
+  Cloud,
+  Globe,
+  MapTrifold,
+  Pause,
+  Play,
+  Broadcast,
+  ArrowCounterClockwise,
+} from '@phosphor-icons/react';
 import type { ConjunctionEvent, ReferenceFrame, ViewMode } from '../types/orbital';
 import { formatUtcShort, riskColorHex } from './ui/format';
 
@@ -62,34 +70,34 @@ export function TimelineDock({
   const pct = ((clamped - epochStartMs) / spanMs) * 100;
 
   return (
-    <div className="pointer-events-auto flex h-12 w-full max-w-[780px] items-center gap-1.5 rounded-[12px] floating-panel px-2 sm:gap-2.5 sm:px-2.5">
+    <div className="pointer-events-auto flex h-12 w-full max-w-[780px] items-center gap-2 rounded-xl floating-panel px-2 sm:gap-3 sm:px-3">
       {/* Playback */}
       <div className="flex shrink-0 items-center gap-1">
         <button
           type="button"
           onClick={onTogglePlay}
-          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] bg-[#23262e] text-[#eef0f4] transition-colors hover:bg-[#2c303a]"
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#272727] text-[#f5f5f5] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#313131] active:scale-[0.98]"
           aria-label={isPlaying ? 'Pause simulation' : 'Play simulation'}
         >
-          {isPlaying ? <Pause className="h-3.5 w-3.5" strokeWidth={1.6} /> : <Play className="h-3.5 w-3.5" strokeWidth={1.6} />}
+          {isPlaying ? <Pause className="h-3.5 w-3.5" weight="fill" /> : <Play className="h-3.5 w-3.5" weight="fill" />}
         </button>
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#a0a5b1] transition-colors hover:bg-[#1e212a] hover:text-[#eef0f4]"
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#b5b5b5] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#272727] hover:text-[#f5f5f5] active:scale-[0.98]"
           aria-label="Reset clock"
           title="Reset to epoch"
         >
-          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <ArrowCounterClockwise className="h-3.5 w-3.5" weight="regular" />
         </button>
-        <div className="hidden items-center gap-0.5 rounded-[8px] bg-[#0d0e11]/70 p-0.5 sm:flex">
+        <div className="hidden items-center gap-1 rounded-lg bg-[#000000]/50 p-0.5 sm:flex">
           {SPEEDS.map((sp) => (
             <button
               key={sp}
               type="button"
               onClick={() => onSpeedChange(sp)}
-              className={`cursor-pointer rounded-[6px] px-2 py-1 font-mono text-[11px] tabular-nums transition-colors ${
-                speedMultiplier === sp ? 'bg-[#23262e] text-[#eef0f4]' : 'text-[#7d828e] hover:text-[#eef0f4]'
+              className={`cursor-pointer whitespace-nowrap rounded-md px-2 py-1 font-mono caption-5 tabular-nums transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                speedMultiplier === sp ? 'bg-[#272727] text-[#f5f5f5]' : 'text-[#949494] hover:text-[#f5f5f5]'
               }`}
             >
               {sp}×
@@ -99,11 +107,11 @@ export function TimelineDock({
       </div>
 
       {/* Scrubber with TCA event ticks */}
-      <div className="relative flex min-w-0 flex-1 items-center gap-2 pl-1.5 sm:pl-0">
+      <div className="relative flex min-w-0 flex-1 items-center gap-2 pl-1 sm:pl-0">
         <div className="relative flex h-7 flex-1 items-center">
-          <div className="h-[2px] w-full rounded-full bg-[rgba(238,240,244,0.14)]" />
+          <div className="h-[2px] w-full rounded-full bg-white/15" />
           <div
-            className="pointer-events-none absolute left-0 h-[2px] rounded-full bg-[#eef0f4]/75"
+            className="pointer-events-none absolute left-0 h-[2px] rounded-full bg-[#f5f5f5]/80"
             style={{ width: `${pct}%` }}
           />
           {conjunctions.map((c) => {
@@ -115,11 +123,11 @@ export function TimelineDock({
                 key={c.id}
                 type="button"
                 onClick={() => onJumpToConjunction(c.id)}
-                className="absolute top-1/2 z-10 h-3 w-1.5 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full transition-transform hover:scale-125"
+                className="absolute top-1/2 z-10 h-3 w-1.5 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-125"
                 style={{
                   left: `${p}%`,
                   backgroundColor: riskColorHex(c.riskTier),
-                  outline: sel ? '1.5px solid #eef0f4' : 'none',
+                  outline: sel ? '1.5px solid #f5f5f5' : 'none',
                 }}
                 title={`${c.primaryName} vs ${c.secondaryName} · ${formatUtcShort(c.tcaMs)}`}
                 aria-label={`Jump to TCA for ${c.primaryName}`}
@@ -137,34 +145,34 @@ export function TimelineDock({
             className="kestrel-range absolute inset-0 z-0 w-full opacity-95"
           />
         </div>
-        <span className="hidden font-mono text-[11px] text-[#7d828e] tabular-nums md:inline whitespace-nowrap">
+        <span className="hidden font-mono caption-5 text-[#949494] tabular-nums md:inline whitespace-nowrap">
           +{horizonHours}h
         </span>
       </div>
 
       {/* Mode & Display toggles */}
       <div className="flex shrink-0 items-center gap-1">
-        <div className="flex items-center rounded-[8px] bg-[#0d0e11]/70 p-0.5">
+        <div className="flex items-center rounded-lg bg-[#000000]/50 p-0.5">
           <button
             type="button"
             onClick={() => onViewModeChange('3d')}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 text-[12px] transition-colors ${
-              viewMode === '3d' ? 'bg-[#23262e] text-[#eef0f4]' : 'text-[#7d828e] hover:text-[#eef0f4]'
+            className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 button-xsm transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              viewMode === '3d' ? 'bg-[#272727] text-[#f5f5f5]' : 'text-[#949494] hover:text-[#f5f5f5]'
             }`}
             aria-pressed={viewMode === '3d'}
           >
-            <Globe2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+            <Globe className="h-3.5 w-3.5" weight="regular" aria-hidden="true" />
             <span>3D</span>
           </button>
           <button
             type="button"
             onClick={() => onViewModeChange('2d')}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 text-[12px] transition-colors ${
-              viewMode === '2d' ? 'bg-[#23262e] text-[#eef0f4]' : 'text-[#7d828e] hover:text-[#eef0f4]'
+            className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 button-xsm transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              viewMode === '2d' ? 'bg-[#272727] text-[#f5f5f5]' : 'text-[#949494] hover:text-[#f5f5f5]'
             }`}
             aria-pressed={viewMode === '2d'}
           >
-            <Map className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+            <MapTrifold className="h-3.5 w-3.5" weight="regular" aria-hidden="true" />
             <span>2D</span>
           </button>
         </div>
@@ -172,8 +180,8 @@ export function TimelineDock({
         <button
           type="button"
           onClick={() => onFrameChange(referenceFrame === 'ECI' ? 'ECEF' : 'ECI')}
-          className="hidden cursor-pointer rounded-[6px] px-2 py-1 font-mono text-[11px] text-[#a0a5b1] transition-colors hover:bg-[#1e212a] hover:text-[#eef0f4] sm:inline-block"
-          title="Switch inertial (ECI) and Earth-fixed (ECEF) frame"
+          className="hidden cursor-pointer whitespace-nowrap rounded-md px-2 py-1 font-mono caption-5 text-[#b5b5b5] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#272727] hover:text-[#f5f5f5] sm:inline-block"
+          title="Switch inertial (ECI) and Earth fixed (ECEF) frame"
         >
           {referenceFrame}
         </button>
@@ -181,8 +189,8 @@ export function TimelineDock({
         <button
           type="button"
           onClick={onToggleOrbits}
-          className={`hidden cursor-pointer rounded-[6px] px-2 py-1 text-[12px] transition-colors lg:inline-block ${
-            showAllOrbits ? 'bg-[#23262e] text-[#eef0f4]' : 'text-[#7d828e] hover:text-[#eef0f4]'
+          className={`hidden cursor-pointer whitespace-nowrap rounded-md px-2 py-1 button-xsm transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:inline-block ${
+            showAllOrbits ? 'bg-[#272727] text-[#f5f5f5]' : 'text-[#949494] hover:text-[#f5f5f5]'
           }`}
           aria-pressed={showAllOrbits}
         >
@@ -191,37 +199,37 @@ export function TimelineDock({
         <button
           type="button"
           onClick={onToggleCovariance}
-          className={`hidden cursor-pointer rounded-[6px] px-2 py-1 font-mono text-[11px] transition-colors md:inline-block ${
-            showCovariance ? 'bg-[#23262e] text-[#eef0f4]' : 'text-[#7d828e] hover:text-[#eef0f4]'
+          className={`hidden cursor-pointer whitespace-nowrap rounded-md px-2 py-1 font-mono caption-5 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:inline-block ${
+            showCovariance ? 'bg-[#272727] text-[#f5f5f5]' : 'text-[#949494] hover:text-[#f5f5f5]'
           }`}
           aria-pressed={showCovariance}
-          title="Toggle 3σ covariance ellipsoid"
+          title="Toggle 3 sigma covariance ellipsoid"
         >
           3σ
         </button>
         <button
           type="button"
           onClick={onToggleClouds}
-          className={`hidden cursor-pointer rounded-[6px] p-1.5 transition-colors sm:inline-flex ${
-            showClouds ? 'bg-[#23262e] text-[#eef0f4]' : 'text-[#7d828e] hover:text-[#eef0f4]'
+          className={`hidden cursor-pointer rounded-md p-1.5 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:inline-flex ${
+            showClouds ? 'bg-[#272727] text-[#f5f5f5]' : 'text-[#949494] hover:text-[#f5f5f5]'
           }`}
           aria-label="Toggle clouds"
           title="Toggle cloud layer"
           aria-pressed={showClouds}
         >
-          <Cloud className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <Cloud className="h-3.5 w-3.5" weight="regular" />
         </button>
         <button
           type="button"
           onClick={onToggleGroundStations}
-          className={`hidden cursor-pointer rounded-[6px] p-1.5 transition-colors sm:inline-flex ${
-            showGroundStations ? 'bg-[#23262e] text-[#eef0f4]' : 'text-[#7d828e] hover:text-[#eef0f4]'
+          className={`hidden cursor-pointer rounded-md p-1.5 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:inline-flex ${
+            showGroundStations ? 'bg-[#272727] text-[#f5f5f5]' : 'text-[#949494] hover:text-[#f5f5f5]'
           }`}
           aria-label="Toggle ground stations"
           title="Toggle ground stations"
           aria-pressed={showGroundStations}
         >
-          <Radio className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <Broadcast className="h-3.5 w-3.5" weight="regular" />
         </button>
       </div>
     </div>

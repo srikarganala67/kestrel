@@ -1,5 +1,10 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, PanelLeftClose, Search } from 'lucide-react';
+import {
+  CaretLeft,
+  CaretRight,
+  MagnifyingGlass,
+  SidebarSimple,
+} from '@phosphor-icons/react';
 import type { ConjunctionEvent, ManeuverCandidate, ScenarioDefinition, ScreeningStats } from '../types/orbital';
 import { formatPc } from '../engine/probability';
 import { riskDotColor } from './ui/Badge';
@@ -76,39 +81,39 @@ export function ConjunctionQueue({
   return (
     <aside
       aria-label="Conjunction queue"
-      className="flex h-full min-h-0 w-full flex-col rounded-[14px] floating-panel overflow-hidden"
+      className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl floating-panel"
     >
       {/* Header + Scenario */}
       <div className="p-4 pb-3">
         <div className="mb-3 flex items-center justify-between gap-1">
-          <h2 className="text-[14px] font-medium text-[#eef0f4]">Conjunctions</h2>
-          <div className="flex items-center gap-0.5">
+          <h2 className="title-4 text-[#f5f5f5]">Conjunctions</h2>
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => stepSelection(-1)}
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[#7d828e] transition-colors hover:bg-[#1e212a] hover:text-[#eef0f4]"
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#949494] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#272727] hover:text-[#f5f5f5]"
               aria-label="Previous conjunction"
               title="Previous event (K)"
             >
-              <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <CaretLeft className="h-3.5 w-3.5" weight="bold" />
             </button>
             <button
               type="button"
               onClick={() => stepSelection(1)}
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[#7d828e] transition-colors hover:bg-[#1e212a] hover:text-[#eef0f4]"
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#949494] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#272727] hover:text-[#f5f5f5]"
               aria-label="Next conjunction"
               title="Next event (J)"
             >
-              <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <CaretRight className="h-3.5 w-3.5" weight="bold" />
             </button>
             {onCollapse && (
               <button
                 type="button"
                 onClick={onCollapse}
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[#7d828e] transition-colors hover:bg-[#1e212a] hover:text-[#eef0f4]"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#949494] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#272727] hover:text-[#f5f5f5]"
                 aria-label="Hide conjunction queue"
               >
-                <PanelLeftClose className="h-4 w-4" strokeWidth={1.5} />
+                <SidebarSimple className="h-4 w-4" weight="regular" />
               </button>
             )}
           </div>
@@ -121,18 +126,18 @@ export function ConjunctionQueue({
           id="scenario-select"
           value={activeScenarioId}
           onChange={(e) => onScenarioChange(e.target.value)}
-          className="h-9 w-full cursor-pointer rounded-[8px] border border-[rgba(238,240,244,0.1)] bg-[#131418] px-2.5 text-[12.5px] font-medium text-[#eef0f4] transition-colors hover:border-[rgba(238,240,244,0.18)]"
+          className="h-9 w-full cursor-pointer rounded-lg border border-white/10 bg-[#1f1f1f] px-3 caption-1 text-[#f5f5f5] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/20"
         >
           {scenarios.map((sc) => (
-            <option key={sc.id} value={sc.id} className="bg-[#131418]">
+            <option key={sc.id} value={sc.id} className="bg-[#181818]">
               {sc.name}
             </option>
           ))}
         </select>
         {activeScenario && (
-          <p className="mt-1.5 text-[11px] leading-snug text-[#7d828e]">
+          <p className="mt-2 caption-5 leading-snug text-[#949494]">
             {activeScenario.id === 'leo-ops-alpha'
-              ? '172 real CelesTrak objects + benchmark close passes.'
+              ? '172 real CelesTrak objects plus benchmark close passes.'
               : activeScenario.id === 'iss-debris-pass'
               ? 'Station protection corridor around real ISS ephemeris.'
               : 'Unmodified public CelesTrak TLEs screened over 48h.'}
@@ -140,10 +145,10 @@ export function ConjunctionQueue({
         )}
 
         {/* Search */}
-        <div className="relative mt-2.5">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#7d828e]"
-            strokeWidth={1.5}
+        <div className="relative mt-3">
+          <MagnifyingGlass
+            className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#949494]"
+            weight="regular"
             aria-hidden="true"
           />
           <input
@@ -152,12 +157,12 @@ export function ConjunctionQueue({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search"
             aria-label="Search conjunctions"
-            className="h-8 w-full rounded-[8px] border border-[rgba(238,240,244,0.08)] bg-[#131418] pr-2.5 pl-8 text-[12.5px] text-[#eef0f4] placeholder-[#7d828e] focus:border-[rgba(238,240,244,0.28)] focus:outline-none"
+            className="h-8 w-full rounded-lg border border-white/10 bg-[#1f1f1f] pr-3 pl-8 caption-2 text-[#f5f5f5] placeholder-[#949494] focus:border-white/30 focus:outline-none"
           />
         </div>
 
-        {/* Quiet underline/tab filter strip */}
-        <div className="mt-3 flex items-center gap-3 border-b border-[rgba(238,240,244,0.08)] pb-2 text-[12px]">
+        {/* Quiet filter strip */}
+        <div className="mt-3 flex items-center gap-3 border-b border-white/10 pb-2 caption-4">
           {(['all', 'critical', 'watch', 'stale'] as FilterMode[]).map((f) => {
             const active = filter === f;
             const label = f[0].toUpperCase() + f.slice(1);
@@ -166,21 +171,21 @@ export function ConjunctionQueue({
                 key={f}
                 type="button"
                 onClick={() => setFilter(f)}
-                className={`cursor-pointer whitespace-nowrap transition-colors ${
-                  active ? 'font-medium text-[#eef0f4]' : 'text-[#7d828e] hover:text-[#d2d6df]'
+                className={`cursor-pointer whitespace-nowrap transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  active ? 'font-semibold text-[#f5f5f5]' : 'text-[#949494] hover:text-[#e0e0e0]'
                 }`}
               >
-                {label} <span className="font-mono text-[11px] tabular-nums opacity-75">{counts[f]}</span>
+                {label} <span className="font-mono caption-5 tabular-nums opacity-80">{counts[f]}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Scrollable clean event rows */}
+      {/* Scrollable event rows */}
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {filtered.length === 0 ? (
-          <div className="px-4 py-8 text-center text-[12.5px] text-[#7d828e]">
+          <div className="px-4 py-8 text-center caption-2 text-[#949494]">
             No events match this filter.
           </div>
         ) : (
@@ -197,10 +202,10 @@ export function ConjunctionQueue({
                   <button
                     type="button"
                     onClick={() => onSelectConjunction(c.id)}
-                    className={`w-full cursor-pointer rounded-[8px] px-2.5 py-2.5 text-left transition-colors ${
+                    className={`w-full cursor-pointer rounded-lg p-3 text-left transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       selected
-                        ? 'bg-[#20232b] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
-                        : 'hover:bg-[#171920]'
+                        ? 'bg-[#272727] border border-white/12'
+                        : 'border border-transparent hover:bg-[#1f1f1f]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -210,20 +215,20 @@ export function ConjunctionQueue({
                           style={{ backgroundColor: dotColor }}
                           aria-hidden="true"
                         />
-                        <span className="truncate text-[12.5px] font-medium text-[#eef0f4]">
+                        <span className="truncate title-5 text-[#f5f5f5]">
                           {c.primaryName}
                         </span>
                       </div>
-                      <span className="shrink-0 font-mono text-[11px] text-[#7d828e] tabular-nums">
+                      <span className="shrink-0 font-mono caption-5 text-[#949494] tabular-nums">
                         #{idx + 1}
                       </span>
                     </div>
 
-                    <div className="mt-0.5 flex items-center justify-between gap-2 pl-3.5 text-[11.5px] text-[#a0a5b1]">
+                    <div className="mt-1 flex items-center justify-between gap-2 pl-3.5 caption-5 text-[#b5b5b5]">
                       <span className="truncate">{c.secondaryName}</span>
                       {c.stackMembers && c.stackMembers.length > 0 && (
                         <span
-                          className="shrink-0 font-mono text-[10px] text-[#7d828e]"
+                          className="shrink-0 font-mono caption-5 text-[#949494]"
                           title={`Docked stack modules sharing this pass: ${c.stackMembers.join(', ')}`}
                         >
                           +{c.stackMembers.length} stack
@@ -231,12 +236,12 @@ export function ConjunctionQueue({
                       )}
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between pl-3.5 font-mono text-[11px] tabular-nums">
-                      <span className={burn ? 'text-[#72d8c8]' : 'text-[#d2d6df]'}>
+                    <div className="mt-2 flex items-center justify-between pl-3.5 font-mono caption-5 tabular-nums">
+                      <span className={burn ? 'text-[#72d8c8]' : 'text-[#e0e0e0]'}>
                         {formatPc(pc)}
                       </span>
-                      <span className="text-[#a0a5b1]">{miss.toFixed(2)} km</span>
-                      <span className="text-[#7d828e]">{formatCountdown(c.tcaMs - simTimeMs)}</span>
+                      <span className="text-[#b5b5b5]">{miss.toFixed(2)} km</span>
+                      <span className="text-[#949494]">{formatCountdown(c.tcaMs - simTimeMs)}</span>
                     </div>
                   </button>
                 </li>
@@ -247,7 +252,7 @@ export function ConjunctionQueue({
       </div>
 
       {screeningStats && (
-        <div className="flex items-center justify-between gap-2 whitespace-nowrap border-t border-[rgba(238,240,244,0.08)] px-3.5 py-2 font-mono text-[10.5px] text-[#7d828e] tabular-nums">
+        <div className="flex items-center justify-between gap-2 whitespace-nowrap border-t border-white/10 px-4 py-2 font-mono caption-5 text-[#949494] tabular-nums">
           <span>{screeningStats.totalPairs.toLocaleString()} pairs</span>
           <span>
             {screeningStats.totalPairs > 0

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { HelpCircle } from 'lucide-react';
+import { Question } from '@phosphor-icons/react';
 
 interface InfoTipProps {
   label: string;
@@ -63,24 +63,24 @@ export function InfoTip({ label, body }: InfoTipProps) {
           setOpen((v) => !v);
         }}
         aria-label={`Explain ${label}`}
-        className="ml-1 inline-flex cursor-help items-center text-[#7d828e] transition-colors hover:text-[#eef0f4]"
+        className="ml-1 inline-flex cursor-help items-center text-[#949494] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#f5f5f5]"
       >
-        <HelpCircle className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
+        <Question className="h-3.5 w-3.5" weight="regular" aria-hidden="true" />
       </button>
       {open &&
         pos &&
         createPortal(
           <span
             role="tooltip"
-            className="pointer-events-none fixed z-[80] w-[248px] rounded-[8px] border border-[rgba(238,240,244,0.14)] bg-[#14161b]/95 px-3 py-2 text-left text-[11.5px] font-normal leading-snug text-[#d2d6df] shadow-2xl backdrop-blur-md"
+            className="pointer-events-none fixed z-[80] w-[248px] rounded-lg border border-white/15 bg-[#1f1f1f]/95 p-3 text-left caption-5 leading-snug text-[#d4d4d4] shadow-2xl backdrop-blur-md"
             style={{
               left: pos.left,
               top: pos.top,
               transform: pos.below ? 'none' : 'translateY(-100%)',
             }}
           >
-            <span className="block font-medium text-[#eef0f4]">{label}</span>
-            <span className="mt-0.5 block text-[#a0a5b1]">{body}</span>
+            <span className="block title-5 text-[#f5f5f5]">{label}</span>
+            <span className="mt-1 block text-[#b5b5b5]">{body}</span>
           </span>,
           document.body
         )}

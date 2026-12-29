@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Download, RotateCcw, ShieldCheck } from 'lucide-react';
+import { ArrowCounterClockwise, DownloadSimple, ShieldCheck, Warning } from '@phosphor-icons/react';
 import type {
   BurnPolicy,
   ConjunctionEvent,
@@ -107,7 +107,7 @@ export function ManeuverStudio({
 
   if (!selectedConjunction) {
     return (
-      <div className="flex h-full items-center justify-center bg-[#090a0d] p-8 text-[14px] text-[#a0a5b1]">
+      <div className="flex h-full items-center justify-center bg-[#000000] p-8 body-6 text-[#b5b5b5]">
         Select a conjunction event in Orbit first.
       </div>
     );
@@ -117,9 +117,9 @@ export function ManeuverStudio({
   const isCommitted = committedManeuver?.id === activeCandidate?.id;
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 overflow-y-auto bg-[#090a0d] lg:grid-cols-[288px_1fr] lg:overflow-hidden">
+    <div className="grid h-full min-h-0 grid-cols-1 overflow-y-auto bg-[#000000] lg:grid-cols-[288px_1fr] lg:overflow-hidden">
       {/* Quiet left controls rail */}
-      <aside className="border-b border-[rgba(238,240,244,0.08)] bg-[#0d0e11] p-5 lg:overflow-y-auto lg:border-r lg:border-b-0">
+      <aside className="border-b border-white/10 bg-[#181818] p-5 lg:overflow-y-auto lg:border-r lg:border-b-0">
         <div className="mb-5">
           <label htmlFor="ms-event" className="field-label mb-1.5 block">
             Target conjunction
@@ -131,25 +131,25 @@ export function ManeuverStudio({
               onSelectConjunction(e.target.value);
               setPreviewId(null);
             }}
-            className="h-9 w-full cursor-pointer rounded-[8px] border border-[rgba(238,240,244,0.1)] bg-[#131418] px-2.5 text-[12.5px] font-medium text-[#eef0f4]"
+            className="h-9 w-full cursor-pointer rounded-lg border border-white/10 bg-[#1f1f1f] px-3 caption-1 text-[#f5f5f5]"
           >
             {conjunctions.map((ev) => (
-              <option key={ev.id} value={ev.id} className="bg-[#131418]">
+              <option key={ev.id} value={ev.id} className="bg-[#181818]">
                 {ev.primaryName} vs {ev.secondaryName}
               </option>
             ))}
           </select>
           <div className="mt-2.5 flex items-center justify-between">
             <RiskBadge tier={selectedConjunction.riskTier} mitigated={isCommitted} />
-            <span className="font-mono text-[11.5px] text-[#a0a5b1] tabular-nums">
+            <span className="font-mono caption-5 text-[#b5b5b5] tabular-nums">
               Pc {formatPc(selectedConjunction.pcFoster)}
             </span>
           </div>
         </div>
 
-        <div className="space-y-4 border-t border-[rgba(238,240,244,0.08)] pt-5">
+        <div className="space-y-4 border-t border-white/10 pt-5">
           <div className="flex items-center justify-between">
-            <div className="text-[13px] font-medium text-[#eef0f4]">Constraints</div>
+            <div className="title-5 text-[#f5f5f5]">Constraints</div>
             <button
               type="button"
               onClick={() => {
@@ -165,7 +165,7 @@ export function ManeuverStudio({
                 });
                 setPreviewId(null);
               }}
-              className="cursor-pointer text-[11.5px] text-[#7d828e] underline decoration-[rgba(238,240,244,0.18)] underline-offset-2 transition-colors hover:text-[#eef0f4]"
+              className="cursor-pointer whitespace-nowrap caption-5 text-[#949494] underline decoration-white/20 underline-offset-2 transition-colors hover:text-[#f5f5f5]"
             >
               Reset
             </button>
@@ -173,7 +173,7 @@ export function ManeuverStudio({
 
           <div>
             <div className="field-label mb-1.5">Burn policy</div>
-            <div className="grid grid-cols-3 gap-1 rounded-[8px] bg-[#131418] p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#1f1f1f] p-1">
               {(['optimal', 'tangential', 'normal'] as BurnPolicy[]).map((p) => (
                 <button
                   key={p}
@@ -182,20 +182,20 @@ export function ManeuverStudio({
                     setConstraints((prev) => ({ ...prev, burnPolicy: p }));
                     setPreviewId(null);
                   }}
-                  className={`cursor-pointer rounded-[6px] py-1.5 text-[11.5px] font-medium transition-colors ${
-                    constraints.burnPolicy === p ? 'bg-[#23262e] text-[#eef0f4]' : 'text-[#7d828e] hover:text-[#eef0f4]'
+                  className={`cursor-pointer whitespace-nowrap rounded-md py-1.5 button-xsm transition-colors ${
+                    constraints.burnPolicy === p ? 'bg-[#313131] text-[#f5f5f5]' : 'text-[#949494] hover:text-[#f5f5f5]'
                   }`}
                 >
-                  {p === 'optimal' ? '3-axis' : p === 'tangential' ? 'In-track' : 'Normal'}
+                  {p === 'optimal' ? '3 axis' : p === 'tangential' ? 'In track' : 'Normal'}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <div className="mb-1.5 flex justify-between text-[12px]">
-              <span className="text-[#a0a5b1]">Max Δv budget</span>
-              <span className="font-mono text-[#eef0f4] tabular-nums">{constraints.maxDeltaVMps.toFixed(1)} m/s</span>
+            <div className="mb-1.5 flex justify-between text-xs">
+              <span className="text-[#b5b5b5]">Max Δv budget</span>
+              <span className="font-mono text-[#f5f5f5] tabular-nums">{constraints.maxDeltaVMps.toFixed(1)} m/s</span>
             </div>
             <input
               type="range"
@@ -212,9 +212,9 @@ export function ManeuverStudio({
           </div>
 
           <div>
-            <div className="mb-1.5 flex justify-between text-[12px]">
-              <span className="text-[#a0a5b1]">Lead window</span>
-              <span className="font-mono text-[#eef0f4] tabular-nums">
+            <div className="mb-1.5 flex justify-between text-xs">
+              <span className="text-[#b5b5b5]">Lead window</span>
+              <span className="font-mono text-[#f5f5f5] tabular-nums">
                 {constraints.minLeadRevs.toFixed(1)}–{constraints.maxLeadRevs.toFixed(1)} rev
               </span>
             </div>
@@ -243,7 +243,7 @@ export function ManeuverStudio({
                 setConstraints((p) => ({ ...p, targetPc: Number(e.target.value) }));
                 setPreviewId(null);
               }}
-              className="h-9 w-full cursor-pointer rounded-[8px] border border-[rgba(238,240,244,0.1)] bg-[#131418] px-2.5 font-mono text-[12px] text-[#eef0f4]"
+              className="h-9 w-full cursor-pointer rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#181818] px-2.5 font-mono text-xs text-[#f5f5f5]"
             >
               <option value={1e-5}>1.0e-5 (Yellow)</option>
               <option value={1e-6}>1.0e-6 (Standard)</option>
@@ -252,9 +252,9 @@ export function ManeuverStudio({
           </div>
 
           <div>
-            <div className="mb-1.5 flex justify-between text-[12px]">
-              <span className="text-[#a0a5b1]">Min perigee</span>
-              <span className="font-mono text-[#eef0f4] tabular-nums">{constraints.minAltitudeKm} km</span>
+            <div className="mb-1.5 flex justify-between text-xs">
+              <span className="text-[#b5b5b5]">Min perigee</span>
+              <span className="font-mono text-[#f5f5f5] tabular-nums">{constraints.minAltitudeKm} km</span>
             </div>
             <input
               type="range"
@@ -285,7 +285,7 @@ export function ManeuverStudio({
                 onChange={(e) =>
                   setConstraints((p) => ({ ...p, spacecraftMassKg: Math.max(10, Number(e.target.value) || 500) }))
                 }
-                className="h-8 w-full rounded-[8px] border border-[rgba(238,240,244,0.1)] bg-[#131418] px-2.5 font-mono text-[12px] text-[#eef0f4] tabular-nums"
+                className="h-8 w-full rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#181818] px-2.5 font-mono text-xs text-[#f5f5f5] tabular-nums"
               />
             </div>
             <div>
@@ -302,12 +302,12 @@ export function ManeuverStudio({
                 onChange={(e) =>
                   setConstraints((p) => ({ ...p, ispSec: Math.max(40, Number(e.target.value) || 300) }))
                 }
-                className="h-8 w-full rounded-[8px] border border-[rgba(238,240,244,0.1)] bg-[#131418] px-2.5 font-mono text-[12px] text-[#eef0f4] tabular-nums"
+                className="h-8 w-full rounded-lg border border-[rgba(255,255,255,0.1)] bg-[#181818] px-2.5 font-mono text-xs text-[#f5f5f5] tabular-nums"
               />
             </div>
           </div>
 
-          <p className="border-t border-[rgba(238,240,244,0.08)] pt-4 text-[12px] leading-relaxed text-[#7d828e]">
+          <p className="border-t border-[rgba(255,255,255,0.08)] pt-4 text-xs leading-relaxed text-[#949494]">
             Impulses are seeded via Clohessy-Wiltshire equations along the B-plane minor covariance axis, verified with RK4 + J2 integration, and screened against the remaining catalog.
           </p>
         </div>
@@ -318,10 +318,10 @@ export function ManeuverStudio({
         {/* Page title row + actions */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-[26px] font-medium tracking-[-0.02em] text-[#eef0f4]">
+            <h1 className="heading-4 text-[#f5f5f5]">
               Maneuver optimizer
             </h1>
-            <p className="mt-1 text-[13px] text-[#a0a5b1]">
+            <p className="mt-1 caption-2 text-[#b5b5b5]">
               {activeCandidate
                 ? `Cheapest safe burn: ${activeCandidate.dvMagMps.toFixed(3)} m/s (${(activeCandidate.propellantKg * 1000).toFixed(0)} g propellant) cuts risk ${activeCandidate.pcReductionFactor >= 1000 ? '>1,000×' : `${activeCandidate.pcReductionFactor.toFixed(0)}×`} with ${activeCandidate.secondarySafe ? 'zero new conflicts' : `${activeCandidate.secondaryConflicts.length} secondary conflict(s)`}.`
                 : `${selectedConjunction.primaryName} vs ${selectedConjunction.secondaryName} · ${feasibleCount} of ${candidates.length} feasible solutions`}
@@ -332,9 +332,9 @@ export function ManeuverStudio({
               type="button"
               onClick={handleExportPlan}
               disabled={!activeCandidate}
-              className="btn-secondary-quiet inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[8px] px-3.5 text-[12.5px]"
+              className="btn-secondary-quiet inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 button-xsm"
             >
-              <Download className="h-3.5 w-3.5 text-[#a0a5b1]" strokeWidth={1.5} aria-hidden="true" />
+              <DownloadSimple className="h-3.5 w-3.5 text-[#b5b5b5]" weight="regular" aria-hidden="true" />
               Export plan
             </button>
             <button
@@ -345,9 +345,9 @@ export function ManeuverStudio({
                 onCommitManeuver(selectedConjunction.id, isCommitted ? null : activeCandidate);
                 if (!isCommitted) onViewOnGlobe();
               }}
-              className="btn-primary-light inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[8px] px-4 text-[13px] font-medium disabled:opacity-40"
+              className="btn-primary-light inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-4 button-sm disabled:opacity-40"
             >
-              {isCommitted && <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />}
+              {isCommitted && <ArrowCounterClockwise className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />}
               {isCommitted ? 'Revert burn' : 'Apply burn to orbit'}
             </button>
           </div>
@@ -355,56 +355,56 @@ export function ManeuverStudio({
 
         {/* Clean numeric stats strip (numbers only, no filler icons/sparklines) */}
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="surface-card rounded-[12px] p-4">
+          <div className="surface-card rounded-xl p-4">
             <div className="field-label">Recommended Δv</div>
-            <div className="mt-2 font-mono text-[26px] font-medium leading-none tracking-[-0.02em] text-[#eef0f4] tabular-nums">
+            <div className="mt-2 font-mono text-2xl font-medium leading-none tracking-[-0.02em] text-[#f5f5f5] tabular-nums">
               {activeCandidate ? activeCandidate.dvMagMps.toFixed(3) : '—'}
-              <span className="ml-1 text-[13px] font-normal text-[#7d828e]">m/s</span>
+              <span className="ml-1 text-sm font-normal text-[#949494]">m/s</span>
             </div>
-            <div className="mt-2 font-mono text-[11.5px] text-[#7d828e] tabular-nums">
+            <div className="mt-2 font-mono text-xs text-[#949494] tabular-nums">
               {activeCandidate ? `${activeCandidate.propellantKg.toFixed(3)} kg propellant` : '—'}
             </div>
           </div>
 
-          <div className="surface-card rounded-[12px] p-4">
+          <div className="surface-card rounded-xl p-4">
             <div className="field-label">Post-burn miss</div>
-            <div className="mt-2 font-mono text-[26px] font-medium leading-none tracking-[-0.02em] text-[#eef0f4] tabular-nums">
+            <div className="mt-2 font-mono text-2xl font-medium leading-none tracking-[-0.02em] text-[#f5f5f5] tabular-nums">
               {activeCandidate ? activeCandidate.newMissKm.toFixed(2) : '—'}
-              <span className="ml-1 text-[13px] font-normal text-[#7d828e]">km</span>
+              <span className="ml-1 text-sm font-normal text-[#949494]">km</span>
             </div>
-            <div className="mt-2 font-mono text-[11.5px] text-[#7d828e] tabular-nums">
+            <div className="mt-2 font-mono text-xs text-[#949494] tabular-nums">
               from {selectedConjunction.missDistanceKm.toFixed(2)} km nominal
             </div>
           </div>
 
-          <div className="surface-card rounded-[12px] p-4">
+          <div className="surface-card rounded-xl p-4">
             <div className="field-label">Post-burn Pc</div>
-            <div className="mt-2 font-mono text-[26px] font-medium leading-none tracking-[-0.02em] text-[#4cc38a] tabular-nums">
+            <div className="mt-2 font-mono text-2xl font-medium leading-none tracking-[-0.02em] text-[#4cc38a] tabular-nums">
               {activeCandidate ? formatPc(activeCandidate.newPcFoster) : '—'}
             </div>
-            <div className="mt-2 font-mono text-[11.5px] text-[#7d828e] tabular-nums">
+            <div className="mt-2 font-mono text-xs text-[#949494] tabular-nums">
               {activeCandidate && activeCandidate.pcReductionFactor > 1
                 ? `${activeCandidate.pcReductionFactor >= 1000 ? '>1,000' : activeCandidate.pcReductionFactor.toFixed(0)}× reduction`
                 : 'No reduction'}
             </div>
           </div>
 
-          <div className="surface-card rounded-[12px] p-4">
+          <div className="surface-card rounded-xl p-4">
             <div className="field-label">Secondary screening</div>
-            <div className="mt-2 flex items-center gap-2 text-[20px] font-medium leading-none tracking-[-0.01em]">
+            <div className="mt-2 flex items-center gap-2 text-xl font-medium leading-none tracking-[-0.01em]">
               {activeCandidate?.secondarySafe ? (
                 <>
-                  <ShieldCheck className="h-5 w-5 text-[#4cc38a]" strokeWidth={1.6} aria-hidden="true" />
-                  <span className="text-[#eef0f4]">Clear</span>
+                  <ShieldCheck className="h-5 w-5 text-[#4cc38a]" weight="regular" aria-hidden="true" />
+                  <span className="text-[#f5f5f5]">Clear</span>
                 </>
               ) : (
                 <>
-                  <AlertTriangle className="h-5 w-5 text-[#e55358]" strokeWidth={1.6} aria-hidden="true" />
+                  <Warning className="h-5 w-5 text-[#e55358]" weight="regular" aria-hidden="true" />
                   <span className="text-[#f08689]">Conflict</span>
                 </>
               )}
             </div>
-            <div className="mt-2 font-mono text-[11.5px] text-[#7d828e] tabular-nums">
+            <div className="mt-2 font-mono text-xs text-[#949494] tabular-nums">
               {catalog.length - 2} objects screened
             </div>
           </div>
@@ -412,12 +412,12 @@ export function ManeuverStudio({
 
         {/* Dominant Pareto chart + supporting geometry pair (unslop hierarchy: 1 big chart, 2 compact companions) */}
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.55fr_1fr]">
-          <div className="surface-card rounded-[12px] p-5">
+          <div className="surface-card rounded-xl p-5">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[14px] font-medium text-[#eef0f4]">
+              <h2 className="text-sm font-medium text-[#f5f5f5]">
                 Pareto trade frontier
               </h2>
-              <span className="text-[12px] text-[#7d828e]">Δv vs post-burn Pc · Hover or click a point</span>
+              <span className="text-xs text-[#949494]">Δv vs post-burn Pc · Hover or click a point</span>
             </div>
             <div className="relative">
               <svg
@@ -431,8 +431,8 @@ export function ManeuverStudio({
                   const y = paretoSvg.yOf(Math.pow(10, exp));
                   return (
                     <g key={exp}>
-                      <line x1={paretoSvg.pL} y1={y} x2={paretoSvg.W - paretoSvg.pR} y2={y} stroke="rgba(238,240,244,0.06)" strokeWidth={1} />
-                      <text x={paretoSvg.pL - 8} y={y + 3.5} textAnchor="end" fill="#a0a5b1" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+                      <line x1={paretoSvg.pL} y1={y} x2={paretoSvg.W - paretoSvg.pR} y2={y} stroke="rgba(255,255,255,0.06)" strokeWidth={1} />
+                      <text x={paretoSvg.pL - 8} y={y + 3.5} textAnchor="end" fill="#b5b5b5" fontSize="10.5" fontFamily="Geist Mono, monospace">
                         {exp === -10 ? '≤1e-10' : `1e${exp}`}
                       </text>
                     </g>
@@ -440,17 +440,17 @@ export function ManeuverStudio({
                 })}
                 {paretoSvg.xTicks.map((dv) => (
                   <g key={dv}>
-                    <line x1={paretoSvg.xOf(dv)} y1={paretoSvg.pT} x2={paretoSvg.xOf(dv)} y2={paretoSvg.pT + paretoSvg.ph} stroke="rgba(238,240,244,0.035)" strokeWidth={1} />
-                    <text x={paretoSvg.xOf(dv)} y={paretoSvg.pT + paretoSvg.ph + 18} textAnchor="middle" fill="#a0a5b1" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+                    <line x1={paretoSvg.xOf(dv)} y1={paretoSvg.pT} x2={paretoSvg.xOf(dv)} y2={paretoSvg.pT + paretoSvg.ph} stroke="rgba(255,255,255,0.035)" strokeWidth={1} />
+                    <text x={paretoSvg.xOf(dv)} y={paretoSvg.pT + paretoSvg.ph + 18} textAnchor="middle" fill="#b5b5b5" fontSize="10.5" fontFamily="Geist Mono, monospace">
                       {Number(dv.toFixed(2)).toString()}
                     </text>
                   </g>
                 ))}
-                <text x={paretoSvg.pL + paretoSvg.pw / 2} y={paretoSvg.H - 4} textAnchor="middle" fill="#7d828e" fontSize="11" fontFamily="IBM Plex Sans, sans-serif">
+                <text x={paretoSvg.pL + paretoSvg.pw / 2} y={paretoSvg.H - 4} textAnchor="middle" fill="#949494" fontSize="11" fontFamily="Geist Sans, sans-serif">
                   Impulse magnitude Δv (m/s)
                 </text>
                 <line x1={paretoSvg.pL} y1={paretoSvg.yOf(constraints.targetPc)} x2={paretoSvg.W - paretoSvg.pR} y2={paretoSvg.yOf(constraints.targetPc)} stroke="#4cc38a" strokeWidth={1} strokeDasharray="4 4" opacity={0.7} />
-                {paretoSvg.frontierPath && <path d={paretoSvg.frontierPath} fill="none" stroke="rgba(238,240,244,0.4)" strokeWidth={1.4} />}
+                {paretoSvg.frontierPath && <path d={paretoSvg.frontierPath} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={1.4} />}
                 {hoveredCandidate && (
                   <g pointerEvents="none">
                     <line
@@ -458,7 +458,7 @@ export function ManeuverStudio({
                       y1={paretoSvg.pT}
                       x2={paretoSvg.xOf(hoveredCandidate.dvMagMps)}
                       y2={paretoSvg.pT + paretoSvg.ph}
-                      stroke="rgba(238,240,244,0.22)"
+                      stroke="rgba(255,255,255,0.22)"
                       strokeWidth={1}
                       strokeDasharray="3 3"
                     />
@@ -467,7 +467,7 @@ export function ManeuverStudio({
                       y1={paretoSvg.yOf(hoveredCandidate.newPcFoster)}
                       x2={paretoSvg.W - paretoSvg.pR}
                       y2={paretoSvg.yOf(hoveredCandidate.newPcFoster)}
-                      stroke="rgba(238,240,244,0.18)"
+                      stroke="rgba(255,255,255,0.18)"
                       strokeWidth={1}
                       strokeDasharray="3 3"
                     />
@@ -476,7 +476,7 @@ export function ManeuverStudio({
                 {candidates.map((c) => {
                   const sel = activeCandidate?.id === c.id;
                   const hov = hoveredCandidate?.id === c.id;
-                  const fill = c.isRecommended ? '#42c5b1' : c.feasible ? '#eef0f4' : c.secondarySafe ? '#5a606c' : '#e55358';
+                  const fill = c.isRecommended ? '#42c5b1' : c.feasible ? '#f5f5f5' : c.secondarySafe ? '#737373' : '#e55358';
                   return (
                     <circle
                       key={c.id}
@@ -485,7 +485,7 @@ export function ManeuverStudio({
                       r={hov ? 7 : sel ? 6 : c.isPareto ? 3.8 : 2.8}
                       fill={fill}
                       fillOpacity={hov || sel ? 1 : c.feasible ? 0.72 : 0.42}
-                      stroke={hov ? '#eef0f4' : sel ? '#42c5b1' : 'none'}
+                      stroke={hov ? '#f5f5f5' : sel ? '#42c5b1' : 'none'}
                       strokeWidth={hov || sel ? 2 : 0}
                       className="cursor-pointer transition-[r]"
                       onMouseEnter={() => setHoveredCandidate(c)}
@@ -498,27 +498,27 @@ export function ManeuverStudio({
               </svg>
               {hoveredCandidate && (
                 <div
-                  className="pointer-events-none absolute top-2 right-2 min-w-[186px] rounded-[8px] border border-[rgba(238,240,244,0.14)] bg-[#14161b]/95 px-3 py-2 font-mono text-[11px] tabular-nums shadow-xl backdrop-blur-md"
+                  className="pointer-events-none absolute top-2 right-2 min-w-[186px] rounded-lg border border-[rgba(255,255,255,0.14)] bg-[#1f1f1f]/95 px-3 py-2 font-mono text-xs tabular-nums shadow-xl backdrop-blur-md"
                 >
-                  <div className="mb-1 flex items-center justify-between font-sans text-[11.5px] font-medium text-[#eef0f4]">
+                  <div className="mb-1 flex items-center justify-between font-sans text-xs font-medium text-[#f5f5f5]">
                     <span>{hoveredCandidate.isRecommended ? 'Recommended' : hoveredCandidate.feasible ? 'Feasible' : 'Infeasible'}</span>
                     <span className={hoveredCandidate.secondarySafe ? 'text-[#7bd3a7]' : 'text-[#f08689]'}>
                       {hoveredCandidate.secondarySafe ? 'Clear' : `${hoveredCandidate.secondaryConflicts.length} hit`}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[#a0a5b1]">
-                    <span>Δv</span><span className="text-right text-[#eef0f4]">{hoveredCandidate.dvMagMps.toFixed(3)} m/s</span>
-                    <span>Prop</span><span className="text-right text-[#d2d6df]">{hoveredCandidate.propellantKg.toFixed(3)} kg</span>
-                    <span>Lead</span><span className="text-right text-[#d2d6df]">{hoveredCandidate.leadRevs.toFixed(2)} rev</span>
-                    <span>New miss</span><span className="text-right text-[#eef0f4]">{hoveredCandidate.newMissKm.toFixed(2)} km</span>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[#b5b5b5]">
+                    <span>Δv</span><span className="text-right text-[#f5f5f5]">{hoveredCandidate.dvMagMps.toFixed(3)} m/s</span>
+                    <span>Prop</span><span className="text-right text-[#e0e0e0]">{hoveredCandidate.propellantKg.toFixed(3)} kg</span>
+                    <span>Lead</span><span className="text-right text-[#e0e0e0]">{hoveredCandidate.leadRevs.toFixed(2)} rev</span>
+                    <span>New miss</span><span className="text-right text-[#f5f5f5]">{hoveredCandidate.newMissKm.toFixed(2)} km</span>
                     <span>New Pc</span><span className="text-right text-[#7bd3a7]">{formatPc(hoveredCandidate.newPcFoster)}</span>
                   </div>
                 </div>
               )}
             </div>
-            <div className="mt-2 flex flex-wrap gap-4 text-[11.5px] text-[#a0a5b1]">
+            <div className="mt-2 flex flex-wrap gap-4 text-xs text-[#b5b5b5]">
               <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#42c5b1]" aria-hidden="true" /> Recommended</span>
-              <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#eef0f4]/80" aria-hidden="true" /> Feasible</span>
+              <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#f5f5f5]/80" aria-hidden="true" /> Feasible</span>
               <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#e55358]" aria-hidden="true" /> Secondary conflict</span>
               <span className="inline-flex items-center gap-1.5 text-[#7bd3a7]"><span className="h-0.5 w-3 border-t border-dashed border-[#4cc38a]" aria-hidden="true" /> Target Pc</span>
             </div>
@@ -542,8 +542,8 @@ export function ManeuverStudio({
 
         {/* Candidate table */}
         {activeCandidate && activeCandidate.secondaryConflicts.length > 0 && (
-          <div className="flex items-start gap-2.5 rounded-[10px] border border-[#e55358]/30 bg-[#e55358]/10 px-4 py-3 text-[12px] leading-snug text-[#f5b4b6]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#e55358]" strokeWidth={1.6} aria-hidden="true" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#e55358]/35 bg-[#e55358]/10 px-4 py-3 caption-5 leading-snug text-[#f5b4b6]">
+            <Warning className="mt-0.5 h-4 w-4 shrink-0 text-[#e55358]" weight="regular" aria-hidden="true" />
             <div>
               <span className="font-medium text-[#ffd4d5]">
                 Secondary conjunction warning ({activeCandidate.secondaryConflicts.length}):
@@ -559,12 +559,12 @@ export function ManeuverStudio({
           </div>
         )}
 
-        <div className="surface-card overflow-hidden rounded-[12px]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(238,240,244,0.08)] px-5 py-3.5">
-            <h2 className="text-[14px] font-medium text-[#eef0f4]">Candidate maneuvers</h2>
+        <div className="surface-card overflow-hidden rounded-xl">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(255,255,255,0.08)] px-5 py-3.5">
+            <h2 className="text-sm font-medium text-[#f5f5f5]">Candidate maneuvers</h2>
             <div className="flex flex-wrap items-center gap-3">
               {activeCandidate && (
-                <span className="font-mono text-[11.5px] text-[#7d828e] tabular-nums">
+                <span className="font-mono text-xs text-[#949494] tabular-nums">
                   Selected: {formatUtcFull(activeCandidate.burnTimeMs)} · Δa {activeCandidate.deltaSemiMajorKm >= 0 ? '+' : ''}
                   {activeCandidate.deltaSemiMajorKm.toFixed(3)} km
                   {typeof activeCandidate.returnToOrbitDvMps === 'number' &&
@@ -575,7 +575,7 @@ export function ManeuverStudio({
                 <button
                   type="button"
                   onClick={() => setShowAllRows((v) => !v)}
-                  className="btn-secondary-quiet cursor-pointer rounded-[6px] px-2.5 py-1 text-[11.5px]"
+                  className="btn-secondary-quiet cursor-pointer rounded-md px-2.5 py-1 text-xs"
                 >
                   {showAllRows ? 'Top 12' : `Show all (${candidates.length})`}
                 </button>
@@ -583,8 +583,8 @@ export function ManeuverStudio({
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] text-left font-mono text-[12px] tabular-nums">
-              <thead className="border-b border-[rgba(238,240,244,0.08)] bg-[#101114] font-sans text-[12px] text-[#7d828e]">
+            <table className="w-full min-w-[780px] text-left font-mono text-xs tabular-nums">
+              <thead className="border-b border-[rgba(255,255,255,0.08)] bg-[#1f1f1f] font-sans text-xs text-[#949494]">
                 <tr>
                   <th className="px-5 py-2.5 font-normal">Status</th>
                   <th className="px-3 py-2.5 font-normal">Burn UTC</th>
@@ -598,41 +598,41 @@ export function ManeuverStudio({
                   <th className="px-5 py-2.5 text-right font-normal">Screening</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(238,240,244,0.05)]">
+              <tbody className="divide-y divide-[rgba(255,255,255,0.05)]">
                 {(showAllRows ? candidates : candidates.slice(0, 12)).map((c) => {
                   const selected = activeCandidate?.id === c.id;
                   return (
                     <tr
                       key={c.id}
                       onClick={() => setPreviewId(c.id)}
-                      className={`cursor-pointer transition-colors ${selected ? 'bg-[#1e212a]' : 'hover:bg-[#171920]'}`}
+                      className={`cursor-pointer transition-colors ${selected ? 'bg-[#272727]' : 'hover:bg-[#1f1f1f]'}`}
                     >
                       <td className="px-5 py-2.5 font-sans">
-                        <span className="inline-flex items-center gap-1.5 text-[12px]">
+                        <span className="inline-flex items-center gap-1.5 text-xs">
                           <span
                             className="h-1.5 w-1.5 rounded-full"
-                            style={{ backgroundColor: c.isRecommended ? '#42c5b1' : c.feasible ? '#eef0f4' : '#7d828e' }}
+                            style={{ backgroundColor: c.isRecommended ? '#42c5b1' : c.feasible ? '#f5f5f5' : '#949494' }}
                             aria-hidden="true"
                           />
-                          <span className={c.isRecommended ? 'text-[#72d8c8]' : c.feasible ? 'text-[#d2d6df]' : 'text-[#7d828e]'}>
+                          <span className={c.isRecommended ? 'text-[#72d8c8]' : c.feasible ? 'text-[#e0e0e0]' : 'text-[#949494]'}>
                             {c.isRecommended ? 'Recommended' : c.feasible ? 'Feasible' : 'Infeasible'}
                           </span>
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 text-[#d2d6df]">{formatUtcShort(c.burnTimeMs).replace(' UTC', 'Z')}</td>
-                      <td className="px-3 py-2.5 text-right text-[#a0a5b1]">{c.leadRevs.toFixed(2)} rev</td>
-                      <td className="px-3 py-2.5 text-right text-[#a0a5b1]">
+                      <td className="px-3 py-2.5 text-[#e0e0e0]">{formatUtcShort(c.burnTimeMs).replace(' UTC', 'Z')}</td>
+                      <td className="px-3 py-2.5 text-right text-[#b5b5b5]">{c.leadRevs.toFixed(2)} rev</td>
+                      <td className="px-3 py-2.5 text-right text-[#b5b5b5]">
                         {c.dvRTN.x.toFixed(2)}, {c.dvRTN.y.toFixed(2)}, {c.dvRTN.z.toFixed(2)}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-[#eef0f4]">{c.dvMagMps.toFixed(3)}</td>
-                      <td className="px-3 py-2.5 text-right text-[#a0a5b1]">{c.propellantKg.toFixed(3)}</td>
-                      <td className="px-3 py-2.5 text-right text-[#eef0f4]">{c.newMissKm.toFixed(2)} km</td>
+                      <td className="px-3 py-2.5 text-right text-[#f5f5f5]">{c.dvMagMps.toFixed(3)}</td>
+                      <td className="px-3 py-2.5 text-right text-[#b5b5b5]">{c.propellantKg.toFixed(3)}</td>
+                      <td className="px-3 py-2.5 text-right text-[#f5f5f5]">{c.newMissKm.toFixed(2)} km</td>
                       <td className="px-3 py-2.5 text-right text-[#7bd3a7]">{formatPc(c.newPcFoster)}</td>
-                      <td className="px-3 py-2.5 text-right text-[#a0a5b1]">
+                      <td className="px-3 py-2.5 text-right text-[#b5b5b5]">
                         {c.deltaSemiMajorKm >= 0 ? '+' : ''}
                         {c.deltaSemiMajorKm.toFixed(2)}
                       </td>
-                      <td className="px-5 py-2.5 text-right font-sans text-[12px]">
+                      <td className="px-5 py-2.5 text-right font-sans text-xs">
                         <span className={c.secondarySafe ? 'text-[#7bd3a7]' : 'text-[#f08689]'}>
                           {c.secondarySafe ? 'Clear' : `${c.secondaryConflicts.length} hit`}
                         </span>

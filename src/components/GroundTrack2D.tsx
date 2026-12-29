@@ -95,8 +95,8 @@ export function GroundTrack2D({
   useEffect(() => {
     const dayImg = new Image();
     const nightImg = new Image();
-    dayImg.src = '/textures/earth_day_2k.jpg';
-    nightImg.src = '/textures/sss_night_2k.jpg';
+    dayImg.src = '/textures/earth_day_4k.jpg';
+    nightImg.src = '/textures/earth_night_4k.jpg';
     let alive = true;
     dayImg.onload = () => alive && setImages((p) => ({ ...p, day: dayImg }));
     nightImg.onload = () => alive && setImages((p) => ({ ...p, night: nightImg }));
@@ -143,7 +143,7 @@ export function GroundTrack2D({
       const lonX = (lon: number) => ox + ((lon + 180) / 360) * mw;
       const latY = (lat: number) => oy + ((90 - lat) / 180) * mh;
 
-      ctx.fillStyle = '#07080a';
+      ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, w, h);
 
       // Rounded map clipping frame
@@ -163,7 +163,7 @@ export function GroundTrack2D({
 
       // Subtle hairline country borders from Natural Earth
       const { borders } = getWorldAtlas();
-      ctx.strokeStyle = 'rgba(238,240,244,0.12)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
       ctx.lineWidth = 0.6;
       ctx.beginPath();
       for (const line of borders.coordinates) {
@@ -178,14 +178,14 @@ export function GroundTrack2D({
       // Subtle graticule
       ctx.lineWidth = 0.7;
       for (let lon = -150; lon <= 150; lon += 30) {
-        ctx.strokeStyle = lon === 0 ? 'rgba(238,240,244,0.14)' : 'rgba(238,240,244,0.06)';
+        ctx.strokeStyle = lon === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.06)';
         ctx.beginPath();
         ctx.moveTo(lonX(lon), oy);
         ctx.lineTo(lonX(lon), oy + mh);
         ctx.stroke();
       }
       for (let lat = -60; lat <= 60; lat += 30) {
-        ctx.strokeStyle = lat === 0 ? 'rgba(238,240,244,0.16)' : 'rgba(238,240,244,0.06)';
+        ctx.strokeStyle = lat === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.06)';
         ctx.beginPath();
         ctx.moveTo(ox, latY(lat));
         ctx.lineTo(ox + mw, latY(lat));
@@ -244,9 +244,9 @@ export function GroundTrack2D({
               ? 'Robledo'
               : gs.name.split(' ')[0];
           const nearRight = gx > ox + mw - 86;
-          ctx.font = '500 10px "IBM Plex Sans", sans-serif';
+          ctx.font = '500 10px "Geist Sans", sans-serif';
           ctx.textAlign = nearRight ? 'right' : 'left';
-          ctx.fillStyle = 'rgba(238,240,244,0.88)';
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
           ctx.fillText(name, nearRight ? gx - 6 : gx + 6, gy + 3);
         }
       }
@@ -280,7 +280,7 @@ export function GroundTrack2D({
       if (selectedConjunction && secObj) {
         drawTrack(
           sampleOrbitTrack(secObj, selectedConjunction.tcaMs, 160, 1.35).map((pt) => eciToGeodeticPoint(pt.position, pt.timeMs)),
-          stagedManeuver ? '#7d828e' : riskColorHex(selectedConjunction.riskTier),
+          stagedManeuver ? '#949494' : riskColorHex(selectedConjunction.riskTier),
           stagedManeuver ? 1.2 : 1.7
         );
       }
@@ -313,11 +313,11 @@ export function GroundTrack2D({
           ctx.fillStyle = '#78bce6';
           ctx.arc(x, y, 4.5, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = '#eef0f4';
+          ctx.strokeStyle = '#f5f5f5';
           ctx.lineWidth = 1.4;
           ctx.stroke();
         } else if (isSec) {
-          ctx.fillStyle = stagedManeuver ? '#a0a5b1' : riskColorHex(selectedConjunction.riskTier);
+          ctx.fillStyle = stagedManeuver ? '#b5b5b5' : riskColorHex(selectedConjunction.riskTier);
           ctx.arc(x, y, 4, 0, Math.PI * 2);
           ctx.fill();
         } else if (isSel) {
@@ -329,10 +329,10 @@ export function GroundTrack2D({
             obj.objectClass === 'station'
               ? '#78bce6'
               : obj.objectClass === 'active'
-                ? '#eef0f4'
+                ? '#f5f5f5'
                 : obj.objectClass === 'rocket-body'
                   ? '#dfa13d'
-                  : '#949aa8';
+                  : '#a3a3a3';
           ctx.arc(x, y, obj.objectClass === 'debris' ? 1.8 : 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
@@ -358,7 +358,7 @@ export function GroundTrack2D({
         ctx.arc(tx, ty, 2.5, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+        ctx.font = '500 10.5px "Geist Mono", monospace';
         const tw = ctx.measureText(label).width;
         const nearRight = tx + tw + 22 > ox + mw;
         const lx = nearRight ? tx - tw - 20 : tx + 11;
@@ -370,7 +370,7 @@ export function GroundTrack2D({
         ctx.strokeStyle = col;
         ctx.lineWidth = 1;
         ctx.stroke();
-        ctx.fillStyle = '#eef0f4';
+        ctx.fillStyle = '#f5f5f5';
         ctx.textAlign = 'left';
         ctx.fillText(label, lx + 6, ly + 1.5);
       }
@@ -378,15 +378,15 @@ export function GroundTrack2D({
       ctx.restore();
 
       // Subtle hairline border around map frame
-      ctx.strokeStyle = 'rgba(238,240,244,0.12)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.roundRect(ox, oy, mw, mh, 12);
       ctx.stroke();
 
       // Exterior tick labels
-      ctx.fillStyle = '#7d828e';
-      ctx.font = '10px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#949494';
+      ctx.font = '10px "Geist Mono", monospace';
       ctx.textAlign = 'center';
       for (let lon = -150; lon <= 150; lon += 30) {
         ctx.fillText(`${lon}°`, lonX(lon), oy + mh + 16);
@@ -439,7 +439,7 @@ export function GroundTrack2D({
   };
 
   return (
-    <div ref={containerRef} className="relative h-full w-full bg-[#07080a]">
+    <div ref={containerRef} className="relative h-full w-full bg-[#000000]">
       <canvas
         ref={canvasRef}
         onMouseMove={handleMouseMove}
@@ -449,15 +449,15 @@ export function GroundTrack2D({
         aria-label="2D photographic orbital ground track map"
       />
       {cursorCoords && (
-        <div className="pointer-events-none absolute top-[102px] left-1/2 -translate-x-1/2 rounded-[8px] floating-panel px-2.5 py-1 font-mono text-[11px] text-[#d2d6df] tabular-nums lg:top-[102px]">
+        <div className="pointer-events-none absolute top-[102px] left-1/2 -translate-x-1/2 rounded-lg floating-panel px-2.5 py-1 font-mono text-xs text-[#e0e0e0] tabular-nums lg:top-[102px]">
           {cursorCoords.lat.toFixed(1)}°, {cursorCoords.lon.toFixed(1)}°
         </div>
       )}
-      <div className="pointer-events-none absolute top-[64px] left-1/2 hidden -translate-x-1/2 items-center gap-3 rounded-full liquid-pill px-3.5 py-1 text-[11px] text-[#a0a5b1] sm:flex">
+      <div className="pointer-events-none absolute top-[64px] left-1/2 hidden -translate-x-1/2 items-center gap-3 rounded-full liquid-pill px-3.5 py-1 text-xs text-[#b5b5b5] sm:flex">
         <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#78bce6]" aria-hidden="true" /> Station</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#eef0f4]" aria-hidden="true" /> Active</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#f5f5f5]" aria-hidden="true" /> Active</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#dfa13d]" aria-hidden="true" /> Rocket body</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#949aa8]" aria-hidden="true" /> Debris</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#a3a3a3]" aria-hidden="true" /> Debris</span>
         {stagedManeuver && (
           <span className="inline-flex items-center gap-1.5 text-[#72d8c8]"><span className="h-0.5 w-3 border-t border-dashed border-[#42c5b1]" aria-hidden="true" /> Post-burn</span>
         )}

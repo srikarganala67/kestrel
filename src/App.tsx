@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PanelLeftOpen, PanelRightOpen, PlayCircle, X } from 'lucide-react';
+import { PlayCircle, SidebarSimple, X } from '@phosphor-icons/react';
 import type {
   ManeuverCandidate,
   OrbitalObject,
@@ -420,7 +420,7 @@ export function App() {
   const isOverview = activeTab === 'overview';
 
   return (
-    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#07080a] text-[#eef0f4]">
+    <div className="flex h-[100svh] w-full flex-col overflow-hidden bg-[#000000] text-[#f5f5f5]">
       <div className="kestrel-grain" aria-hidden="true" />
       {!showIntro && (
         <TopTelemetryBar
@@ -508,9 +508,9 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setLeftOpen(true)}
-                className="pointer-events-auto absolute top-[64px] left-4 z-20 hidden h-9 cursor-pointer items-center gap-1.5 rounded-[10px] floating-panel px-3 text-[12px] text-[#eef0f4] lg:inline-flex"
+                className="pointer-events-auto absolute top-[64px] left-4 z-20 hidden h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl floating-panel px-3 button-xsm text-[#f5f5f5] lg:inline-flex"
               >
-                <PanelLeftOpen className="h-4 w-4 text-[#a0a5b1]" strokeWidth={1.5} aria-hidden="true" />
+                <SidebarSimple className="h-4 w-4 text-[#b5b5b5]" weight="regular" aria-hidden="true" />
                 Queue
               </button>
             ))}
@@ -531,10 +531,10 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setRightOpen(true)}
-                className="pointer-events-auto absolute top-[64px] right-4 z-20 hidden h-9 cursor-pointer items-center gap-1.5 rounded-[10px] floating-panel px-3 text-[12px] text-[#eef0f4] lg:inline-flex"
+                className="pointer-events-auto absolute top-[64px] right-4 z-20 hidden h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl floating-panel px-3 button-xsm text-[#f5f5f5] lg:inline-flex"
               >
                 Details
-                <PanelRightOpen className="h-4 w-4 text-[#a0a5b1]" strokeWidth={1.5} aria-hidden="true" />
+                <SidebarSimple className="h-4 w-4 scale-x-[-1] text-[#b5b5b5]" weight="regular" aria-hidden="true" />
               </button>
             ))}
 
@@ -544,18 +544,18 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setMobileDrawer((d) => (d === 'queue' ? 'none' : 'queue'))}
-                className="pointer-events-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] floating-panel px-2.5 text-[12px] text-[#eef0f4]"
+                className="pointer-events-auto inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg floating-panel px-3 button-xsm text-[#f5f5f5]"
               >
-                <PanelLeftOpen className="h-3.5 w-3.5 text-[#a0a5b1]" strokeWidth={1.5} aria-hidden="true" />
+                <SidebarSimple className="h-3.5 w-3.5 text-[#b5b5b5]" weight="regular" aria-hidden="true" />
                 Queue
               </button>
               <button
                 type="button"
                 onClick={() => setMobileDrawer((d) => (d === 'details' ? 'none' : 'details'))}
-                className="pointer-events-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] floating-panel px-2.5 text-[12px] text-[#eef0f4]"
+                className="pointer-events-auto inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg floating-panel px-3 button-xsm text-[#f5f5f5]"
               >
                 Details
-                <PanelRightOpen className="h-3.5 w-3.5 text-[#a0a5b1]" strokeWidth={1.5} aria-hidden="true" />
+                <SidebarSimple className="h-3.5 w-3.5 scale-x-[-1] text-[#b5b5b5]" weight="regular" aria-hidden="true" />
               </button>
             </div>
             )}
@@ -613,10 +613,10 @@ export function App() {
 
             {/* Replay pass countdown pill */}
             {!showIntro && replayingTcaMs !== null && viewMode === '3d' && (
-              <div className="pointer-events-auto fixed top-[148px] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5 rounded-full liquid-pill px-3.5 py-1.5 text-[12px] text-[#eef0f4] lg:top-[108px]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#e55358]" aria-hidden="true" />
-                <span className="font-medium">Replay pass</span>
-                <span className="font-mono text-[11.5px] text-[#d2d6df] tabular-nums">
+              <div className="pointer-events-auto fixed top-[148px] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5 rounded-full liquid-pill px-4 py-1.5 caption-4 text-[#f5f5f5] lg:top-[112px]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#e55358] shadow-tint-crit" aria-hidden="true" />
+                <span>Replay pass</span>
+                <span className="font-mono caption-5 text-[#d4d4d4] tabular-nums">
                   {simTimeMs < replayingTcaMs
                     ? `T−${Math.ceil((replayingTcaMs - simTimeMs) / 1000)}s`
                     : `T+${Math.floor((simTimeMs - replayingTcaMs) / 1000)}s`}
@@ -628,7 +628,7 @@ export function App() {
                     setSpeedMultiplier(60);
                     setResetTrigger((n) => n + 1);
                   }}
-                  className="ml-0.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-[rgba(238,240,244,0.1)] px-2 py-0.5 text-[11px] text-[#d2d6df] transition-colors hover:bg-[rgba(238,240,244,0.18)] hover:text-white"
+                  className="ml-0.5 inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-white/10 px-2 py-0.5 button-xsm text-[#f5f5f5] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/20"
                 >
                   Exit
                 </button>
@@ -637,17 +637,17 @@ export function App() {
 
             {/* Non-blocking skippable quick-start bar (user freedom — persists dismissal) */}
             {!showIntro && showGuide && replayingTcaMs === null && selectedConjunction && !helpOpen && mobileDrawer === 'none' && (
-              <div className="appear appear--soft pointer-events-auto fixed bottom-[76px] left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 rounded-full liquid-pill px-3 py-1.5 text-[12px] sm:flex" style={{ ['--d' as string]: '220ms' }}>
-                <span className="pl-1 text-[#a0a5b1]">Quick tour</span>
+              <div className="appear appear--soft pointer-events-auto fixed bottom-[76px] left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 rounded-full liquid-pill px-3 py-1.5 caption-4 sm:flex" style={{ ['--d' as string]: '220ms' }}>
+                <span className="pl-1 text-[#b5b5b5] whitespace-nowrap">Quick tour</span>
                 <button
                   type="button"
                   onClick={() => {
                     handleReplayPass(selectedConjunction.tcaMs);
                     dismissGuide();
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[rgba(238,240,244,0.09)] px-2.5 py-1 text-[11.5px] font-medium text-[#eef0f4] transition-colors hover:bg-[rgba(238,240,244,0.16)] whitespace-nowrap"
+                  className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-[#272727] px-3 py-1 button-xsm text-[#f5f5f5] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#313131]"
                 >
-                  <PlayCircle className="h-3 w-3 text-[#78bce6]" strokeWidth={1.8} aria-hidden="true" />
+                  <PlayCircle className="h-3.5 w-3.5 text-[#6cb4e8]" weight="regular" aria-hidden="true" />
                   1. Watch pass
                 </button>
                 <button
@@ -656,7 +656,7 @@ export function App() {
                     setActiveTab('maneuver');
                     dismissGuide();
                   }}
-                  className="cursor-pointer rounded-full bg-[rgba(238,240,244,0.09)] px-2.5 py-1 text-[11.5px] font-medium text-[#eef0f4] transition-colors hover:bg-[rgba(238,240,244,0.16)] whitespace-nowrap"
+                  className="cursor-pointer whitespace-nowrap rounded-full bg-[#272727] px-3 py-1 button-xsm text-[#f5f5f5] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#313131]"
                 >
                   2. Plan burn
                 </button>
@@ -666,17 +666,17 @@ export function App() {
                     setActiveTab('robustness');
                     dismissGuide();
                   }}
-                  className="cursor-pointer rounded-full bg-[rgba(238,240,244,0.09)] px-2.5 py-1 text-[11.5px] font-medium text-[#eef0f4] transition-colors hover:bg-[rgba(238,240,244,0.16)] whitespace-nowrap"
+                  className="cursor-pointer whitespace-nowrap rounded-full bg-[#272727] px-3 py-1 button-xsm text-[#f5f5f5] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#313131]"
                 >
-                  3. Stress-test
+                  3. Stress test
                 </button>
                 <button
                   type="button"
                   onClick={dismissGuide}
                   aria-label="Dismiss quick tour"
-                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#7d828e] transition-colors hover:bg-[rgba(238,240,244,0.1)] hover:text-[#eef0f4]"
+                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#949494] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/10 hover:text-[#f5f5f5]"
                 >
-                  <X className="h-3 w-3" strokeWidth={1.8} />
+                  <X className="h-3.5 w-3.5" weight="bold" />
                 </button>
               </div>
             )}
@@ -797,46 +797,46 @@ export function App() {
           onClick={() => setHelpOpen(false)}
         >
           <div
-            className="animate-enter max-h-[85vh] w-full max-w-[660px] overflow-y-auto rounded-[14px] floating-panel p-6"
+            className="animate-enter max-h-[85svh] w-full max-w-[660px] overflow-y-auto rounded-2xl floating-panel p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[rgba(238,240,244,0.08)] pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
               <div>
-                <h2 id="kestrel-help-title" className="text-[18px] font-medium tracking-[-0.01em] text-[#eef0f4]">
+                <h2 id="kestrel-help-title" className="title-1 text-[#f5f5f5]">
                   Shortcuts &amp; glossary
                 </h2>
-                <p className="mt-1 text-[12.5px] text-[#a0a5b1]">
-                  Keyboard navigation and plain-English reference for orbital conjunction metrics.
+                <p className="mt-1 caption-2 text-[#b5b5b5]">
+                  Keyboard navigation and plain reference for orbital conjunction metrics.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setHelpOpen(false)}
                 aria-label="Close help modal"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[#a0a5b1] transition-colors hover:bg-[#23262e] hover:text-[#eef0f4]"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#b5b5b5] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#272727] hover:text-[#f5f5f5]"
               >
-                <X className="h-4 w-4" strokeWidth={1.5} />
+                <X className="h-4 w-4" weight="bold" />
               </button>
             </div>
 
             <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
-                <h3 className="mb-2.5 text-[12.5px] font-medium text-[#eef0f4]">Keyboard shortcuts</h3>
-                <dl className="space-y-1.5 text-[12px]">
+                <h3 className="mb-3 title-5 text-[#f5f5f5]">Keyboard shortcuts</h3>
+                <dl className="space-y-2 caption-5">
                   {[
-                    ['Space', 'Play / pause simulation'],
-                    ['J / K', 'Next / previous conjunction'],
+                    ['Space', 'Play or pause simulation'],
+                    ['J / K', 'Next or previous conjunction'],
                     ['F', 'Focus camera on TCA pair'],
                     ['V', 'Toggle orbital chase camera'],
                     ['R', 'Reset hero globe camera'],
-                    ['M', 'Toggle 3D globe / 2D map (Orbit)'],
+                    ['M', 'Toggle 3D globe and 2D map'],
                     ['C', 'Toggle floating panels'],
-                    ['1–4', 'Switch workspace tabs'],
+                    ['1 to 4', 'Switch workspace tabs'],
                     ['?', 'Open or close this guide'],
                   ].map(([key, desc]) => (
                     <div key={key} className="flex items-center justify-between gap-3">
-                      <dt className="text-[#a0a5b1]">{desc}</dt>
-                      <dd className="shrink-0 rounded-[5px] border border-[rgba(238,240,244,0.12)] bg-[#1a1c22] px-1.5 py-0.5 font-mono text-[10.5px] text-[#eef0f4]">
+                      <dt className="text-[#b5b5b5]">{desc}</dt>
+                      <dd className="shrink-0 rounded-md border border-white/12 bg-[#1f1f1f] px-2 py-0.5 font-mono caption-5 text-[#f5f5f5]">
                         {key}
                       </dd>
                     </div>
@@ -845,34 +845,34 @@ export function App() {
               </div>
 
               <div>
-                <h3 className="mb-2.5 text-[12.5px] font-medium text-[#eef0f4]">Aerospace terms</h3>
-                <dl className="space-y-2.5 text-[12px] leading-snug">
+                <h3 className="mb-3 title-5 text-[#f5f5f5]">Aerospace terms</h3>
+                <dl className="space-y-3 caption-5 leading-snug">
                   <div>
-                    <dt className="font-medium text-[#d2d6df]">TLE &amp; SGP4</dt>
-                    <dd className="text-[#a0a5b1]">Standard NORAD two-line mean orbital elements propagated with SGP4/SDP4 perturbations.</dd>
+                    <dt className="font-medium text-[#e0e0e0]">TLE &amp; SGP4</dt>
+                    <dd className="text-[#b5b5b5]">Standard NORAD two line mean orbital elements propagated with SGP4 perturbations.</dd>
                   </div>
                   <div>
-                    <dt className="font-medium text-[#d2d6df]">TCA &amp; B-plane (ξ, ζ)</dt>
-                    <dd className="text-[#a0a5b1]">Time of Closest Approach projected onto the 2D encounter plane perpendicular to relative velocity.</dd>
+                    <dt className="font-medium text-[#e0e0e0]">TCA &amp; B plane (ξ, ζ)</dt>
+                    <dd className="text-[#b5b5b5]">Time of Closest Approach projected onto the 2D encounter plane perpendicular to relative velocity.</dd>
                   </div>
                   <div>
-                    <dt className="font-medium text-[#d2d6df]">Foster Pc &amp; Alfano Pc_max</dt>
-                    <dd className="text-[#a0a5b1]">2D numerical collision probability and worst-case upper bound under scaled uncertainty.</dd>
+                    <dt className="font-medium text-[#e0e0e0]">Foster Pc &amp; Alfano Pc_max</dt>
+                    <dd className="text-[#b5b5b5]">2D numerical collision probability and worst case upper bound under scaled uncertainty.</dd>
                   </div>
                   <div>
-                    <dt className="font-medium text-[#d2d6df]">Probability dilution</dt>
-                    <dd className="text-[#a0a5b1]">Stale TLEs inflate error ellipses, lowering nominal Pc while real risk stays elevated.</dd>
+                    <dt className="font-medium text-[#e0e0e0]">Probability dilution</dt>
+                    <dd className="text-[#b5b5b5]">Stale TLEs inflate error ellipses, lowering nominal Pc while real risk stays elevated.</dd>
                   </div>
                   <div>
-                    <dt className="font-medium text-[#d2d6df]">CW + RK4/J2</dt>
-                    <dd className="text-[#a0a5b1]">Clohessy-Wiltshire seeding refined with numerical J2 Cowell integration and catalog secondary screening.</dd>
+                    <dt className="font-medium text-[#e0e0e0]">CW + RK4/J2</dt>
+                    <dd className="text-[#b5b5b5]">Clohessy Wiltshire seeding refined with numerical J2 Cowell integration and secondary screening.</dd>
                   </div>
                 </dl>
               </div>
             </div>
 
-            <div className="mt-6 border-t border-[rgba(238,240,244,0.08)] pt-3.5 text-[11.5px] text-[#7d828e]">
-              Orbital catalog: CelesTrak public GP/TLE snapshot (offline bundle). Textures: NASA Blue Marble (MIT) &amp; Solar System Scope Black Marble / MODIS clouds (CC BY 4.0).
+            <div className="mt-6 border-t border-white/10 pt-4 caption-5 text-[#949494]">
+              Orbital catalog: CelesTrak public GP snapshot (offline bundle). Textures: NASA Blue Marble and Solar System Scope (CC BY 4.0).
             </div>
           </div>
         </div>

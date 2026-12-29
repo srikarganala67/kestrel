@@ -54,19 +54,19 @@ export function BPlanePlot({
   const postY = postBurnMiss ? toY(postBurnMiss.zetaKm) : null;
 
   return (
-    <div className="rounded-[10px] border border-[rgba(238,240,244,0.08)] bg-[#0c0d10] p-3">
+    <div className="rounded-xl border border-white/10 bg-[#181818] p-3">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="inline-flex items-center text-[12px] font-medium text-[#d2d6df]">
+        <span className="inline-flex items-center text-xs font-medium text-[#e0e0e0]">
           {title}
           {headerTip}
         </span>
-        <span className="font-mono text-[11px] text-[#7d828e] tabular-nums">
+        <span className="font-mono text-xs text-[#949494] tabular-nums">
           ±{rangeKm.toFixed(rangeKm < 2 ? 2 : 1)} km
         </span>
       </div>
       <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full select-none" role="img" aria-label="Encounter B-plane covariance ellipse plot">
-        <line x1={pad} y1={cy} x2={width - pad} y2={cy} stroke="rgba(238,240,244,0.07)" strokeWidth="1" />
-        <line x1={cx} y1={14} x2={cx} y2={height - 16} stroke="rgba(238,240,244,0.07)" strokeWidth="1" />
+        <line x1={pad} y1={cy} x2={width - pad} y2={cy} stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
+        <line x1={cx} y1={14} x2={cx} y2={height - 16} stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
 
         <g transform={`translate(${nomX}, ${nomY}) rotate(${deg})`}>
           <ellipse cx={0} cy={0} rx={rx * 3} ry={ry * 3} fill="rgba(229,83,88,0.05)" stroke="rgba(229,83,88,0.28)" strokeWidth="1" strokeDasharray="3 3" />
@@ -85,36 +85,36 @@ export function BPlanePlot({
                 cx={tx}
                 cy={ty}
                 r={1.7}
-                fill={t.classification === 'FN' ? '#e55358' : t.classification === 'FP' ? '#dfa13d' : '#a0a5b1'}
+                fill={t.classification === 'FN' ? '#e55358' : t.classification === 'FP' ? '#dfa13d' : '#b5b5b5'}
                 opacity={0.55}
               />
             );
           })}
 
-        <circle cx={cx} cy={cy} r={hbrPx} fill="#eef0f4" fillOpacity={0.22} stroke="#eef0f4" strokeWidth={1.1} />
-        <circle cx={cx} cy={cy} r={1.8} fill="#eef0f4" />
+        <circle cx={cx} cy={cy} r={hbrPx} fill="#f5f5f5" fillOpacity={0.22} stroke="#f5f5f5" strokeWidth={1.1} />
+        <circle cx={cx} cy={cy} r={1.8} fill="#f5f5f5" />
 
         <line x1={cx} y1={cy} x2={nomX} y2={nomY} stroke="#e55358" strokeWidth={1.2} strokeDasharray={postBurnMiss ? '3 2' : undefined} />
-        <circle cx={nomX} cy={nomY} r={3.2} fill="#e55358" stroke="#0c0d10" strokeWidth={1} />
+        <circle cx={nomX} cy={nomY} r={3.2} fill="#e55358" stroke="#181818" strokeWidth={1} />
 
         {postX !== null && postY !== null && (
           <g>
             <line x1={nomX} y1={nomY} x2={postX} y2={postY} stroke="#42c5b1" strokeWidth={1.2} strokeDasharray="4 2" />
-            <circle cx={postX} cy={postY} r={3.8} fill="#42c5b1" stroke="#0c0d10" strokeWidth={1} />
+            <circle cx={postX} cy={postY} r={3.8} fill="#42c5b1" stroke="#181818" strokeWidth={1} />
             <g transform={`translate(${postX}, ${postY}) rotate(${deg})`}>
               <ellipse cx={0} cy={0} rx={rx} ry={ry} fill="rgba(66,197,177,0.08)" stroke="rgba(66,197,177,0.6)" strokeWidth="1" />
             </g>
           </g>
         )}
 
-        <text x={width - pad + 4} y={cy + 3.5} fill="#a0a5b1" fontSize="10" fontFamily="IBM Plex Mono, monospace">+ξ</text>
-        <text x={cx + 5} y={13} fill="#a0a5b1" fontSize="10" fontFamily="IBM Plex Mono, monospace">+ζ</text>
-        <text x={cx} y={height - 3} textAnchor="middle" fill="#7d828e" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+        <text x={width - pad + 4} y={cy + 3.5} fill="#b5b5b5" fontSize="10" fontFamily="Geist Mono, monospace">+ξ</text>
+        <text x={cx + 5} y={13} fill="#b5b5b5" fontSize="10" fontFamily="Geist Mono, monospace">+ζ</text>
+        <text x={cx} y={height - 3} textAnchor="middle" fill="#949494" fontSize="9.5" fontFamily="Geist Mono, monospace">
           dM {bPlane.mahalanobis2D.toFixed(2)}σ · 1σ ({bPlane.sigmaMajorKm.toFixed(2)} × {bPlane.sigmaMinorKm.toFixed(2)} km)
         </text>
       </svg>
-      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-[#7d828e]">
-        <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#eef0f4]" aria-hidden="true" /> Primary</span>
+      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#949494]">
+        <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#f5f5f5]" aria-hidden="true" /> Primary</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#e55358]" aria-hidden="true" /> Nominal (1–3σ)</span>
         {postBurnMiss && (
           <span className="inline-flex items-center gap-1.5 text-[#72d8c8]"><span className="h-1.5 w-1.5 rounded-full bg-[#42c5b1]" aria-hidden="true" /> Post-burn</span>
