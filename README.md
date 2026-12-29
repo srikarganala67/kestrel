@@ -12,7 +12,7 @@ A full-stack mission-control prototype for **Space Situational Awareness (SSA)**
 
 | Live 3D Conjunction Console | Close-Up 3D Replay Pass (`T−44s`) |
 | :---: | :---: |
-| ![Orbit 3D console](docs/screenshots/orbit-3d.png) | ![Replay pass close-up](docs/screenshots/replay-pass.png) |
+| ![Orbit 3D console](docs/screenshots/orbit-3d-console.png) | ![Replay pass close-up](docs/screenshots/replay-pass.png) |
 
 | Post-Burn `Δv` Orbit & Before/After Card | Full-Width 2D Day/Night Ground Track |
 | :---: | :---: |
@@ -20,11 +20,11 @@ A full-stack mission-control prototype for **Space Situational Awareness (SSA)**
 
 | Avoidance Maneuver Optimizer (Pareto & B-Plane) | Observation Robustness & Dilution Lab |
 | :---: | :---: |
-| ![Maneuver optimizer](docs/screenshots/maneuver-optimizer.png) | ![Robustness lab](docs/screenshots/robustness-lab.png) |
+| ![Maneuver optimizer](docs/screenshots/maneuver-studio.png) | ![Robustness lab](docs/screenshots/robustness-lab.png) |
 
 | Catalog & `10/10` Live Physics Validation | Mobile Responsive (`390 × 844`) |
 | :---: | :---: |
-| ![Catalog and validation](docs/screenshots/catalog-validation.png) | <img src="docs/screenshots/mobile-get-started.png" width="260" alt="Mobile Get Started screen" /> |
+| ![Catalog and validation](docs/screenshots/catalog-validation.png) | <img src="docs/screenshots/mobile-get-started.png" width="240" alt="Mobile Get Started screen" /> <img src="docs/screenshots/mobile-orbit.png" width="240" alt="Mobile 3D Orbit console" /> |
 
 ## System Architecture
 
@@ -36,16 +36,16 @@ flowchart LR
     V -. "Graceful offline fallback\n(172 bundled objects)" .-> S["src/data/realTleSnapshot.ts"]
 ```
 
-- **Frontend (`/` → Vercel):** Full astrodynamics computation runs locally in the browser (`satellite.js` SGP4/SDP4, RK4+$J_2$+drag, Foster 2D `Pc`, Clohessy-Wiltshire optimizer, seeded Monte Carlo robustness) alongside the 2K photorealistic Three.js 3D globe and 2D photographic ground-track map.
+- **Frontend (`/` → Vercel):** Full astrodynamics computation runs locally in the browser (`satellite.js` SGP4/SDP4, RK4+$J_2$+drag, Foster 2D `Pc`, Clohessy-Wiltshire optimizer, seeded Monte Carlo robustness) alongside the 4K photorealistic Three.js 3D globe and 4K 2D photographic ground-track map.
 - **Backend (`/server` → Render):** Zero-dependency Node.js HTTP API solving browser CORS, rate-limiting, and CelesTrak caching (`15 min` TTL + stale-if-error fallback), plus a server-side TLE/OMM validation endpoint.
 
 ---
 
 ## Core Capabilities
 
-1. **Cinematic Launch Screen & Real-Time Visualization**
-   - Full-viewport **Get Started** screen floating over the live auto-rotating 2K Blue/Black Marble 3D Earth with cursor-stirred orbital particle field, live UTC clock, and live-computed telemetry strip. Click the **Kestrel** logo from any tab to return.
-   - **3D Globe (`Three.js`):** Local 2K NASA Blue Marble, normal map, oceanic specular glint, Solar System Scope Black Marble night lights, drifting MODIS clouds, tight twilight terminator, outer Rayleigh atmosphere, distant solar disc, orbiting Moon, tilted 3,000-star Milky Way field, sculpted spacecraft + nadir drop-line, tumbling debris shard, 3D teal `Δv` direction arrow, `Focus` / `Follow` / `Polar` cameras, panel-occluded 3D labels, WebGL context-loss recovery, and hover/click raycasting.
+1. **Scrollable Showcase & Real-Time Visualization**
+   - Full-viewport **Get Started** landing page floating over the live sunlit 4K 3D Earth with floating pill navigation, animated mobile drawer, single primary CTA, capability cards, word-by-word scroll tagline reveal, method steps, live `10/10` physics proof, FAQ, and minimal footer. Click the **Kestrel** logo from any tab to return.
+   - **3D Globe (`Three.js`):** Local 4K (`4096×2048`) Solar System Scope/NASA day, cloud, and night maps, normal-mapped terrain relief, drifting cloud drop shadows, dual-lobe Schlick Fresnel ocean glint, dual-layer ISS atmospheric limb (bright inner Rayleigh band + outer cobalt exosphere), thresholded golden city lights with cloud-base urban glow, Earthshine ambient lift, cratered Moon (`moon_1k.jpg`), distant solar disc, tilted 3,000-star Milky Way field, sculpted spacecraft + nadir drop-line, tumbling debris shard, 3D teal `Δv` direction arrow, `Focus` / `Follow` / `Polar` cameras, panel-occluded 3D labels, WebGL context-loss recovery, and hover/click raycasting.
    - **2D Ground Track:** Full-width photographic day/night map with exact spherical solar terminator, night-only masked city lights, Natural Earth borders, ground-station visibility footprints (`ISTRAC Bengaluru`, `SvalSat`, `Goldstone`, `Kwajalein`, `Robledo`, `Tidbinbilla`, `Kourou`, `Poker Flat`, `Kiwi Space Radar`), anti-meridian-split tracks, and top-center legend pill.
 
 2. **Real TLE, Alpha-5 & CCSDS OMM / GP JSON Ingestion**
@@ -176,12 +176,12 @@ VITE_API_BASE_URL=http://localhost:8787
 
 ## Credits & Physical Realism
 
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`, `lucide-react`, React `ErrorBoundary`
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, `@fontsource/geist-sans`, `@fontsource/geist-mono`, `@phosphor-icons/react`, React `ErrorBoundary`
 - **Backend:** Native Node.js ESM HTTP API (`server/index.mjs`, zero runtime dependencies)
 - **3D & Mapping:** `three`, `world-atlas`, `topojson-client`
 - **Astrodynamics:** `satellite.js` plus custom RTN/B-plane, Foster 2D quadrature, Alfano $P_{c,\max}$, RK4+$J_2$+drag Cowell integrator, and Clohessy-Wiltshire optimizer
 - **Orbital Data:** CelesTrak public GP/TLE & OMM feeds
 - **Planetary Textures (`public/textures/`):**
-  - `earth_day_2k.jpg`, `earth_normal_2k.jpg`, `earth_specular_2k.jpg` — NASA Blue Marble via Three.js (MIT)
-  - `sss_night_2k.jpg`, `sss_clouds_2k.jpg` — Solar System Scope Earth Black Marble & MODIS Clouds (**CC BY 4.0**)
+  - `earth_day_4k.jpg`, `earth_clouds_4k.jpg`, `earth_night_4k.jpg`, `moon_1k.jpg` — Solar System Scope / NASA Blue Marble & Black Marble (**CC BY 4.0**)
+  - `earth_normal_2k.jpg`, `earth_specular_2k.jpg` — NASA Blue Marble via Three.js (MIT)
 - **Limitations:** Benchmark scenarios (`OPS-ALPHA · Benchmark`, `ISS-04 · Station corridor`) pair the real 172-object CelesTrak catalog with physics-synthesized interceptor TLEs inverted onto real spacecraft SGP4 states so every TCA, $P_c$, $\Delta v$, and secondary check is computed live. Public GP catalogs omit full $6\times 6$ covariance matrices; RTN $1\sigma$ uncertainty is modeled empirically. Exported CDM `.kvn` vectors are truthfully tagged `REF_FRAME = TEME`.
